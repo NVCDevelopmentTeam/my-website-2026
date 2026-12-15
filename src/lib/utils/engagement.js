@@ -7,6 +7,21 @@
 const API = '/api/engagement'
 
 /**
+ * Runs `fn` once the browser is idle (at the latest after `timeout` ms), so the counters never compete
+ * with the files the page itself needs. Returns the function that cancels it.
+ * @param {() => void} fn
+ * @param {number} [timeout]
+ */
+export function whenIdle(fn, timeout = 3000) {
+  if (typeof requestIdleCallback !== 'function') {
+    const timer = setTimeout(fn, 1500)
+    return () => clearTimeout(timer)
+  }
+  const id = requestIdleCallback(fn, { timeout })
+  return () => cancelIdleCallback(id)
+}
+
+/**
  * @param {string} slug
  * @returns {Promise<{ likes: number, views: number } | null>}
  */

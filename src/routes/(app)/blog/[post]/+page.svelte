@@ -16,6 +16,7 @@
     hasEngaged,
     sendEngagement,
     setEngaged,
+    whenIdle,
     withOwnActions
   } from '#lib/utils/engagement.js'
 
@@ -32,7 +33,8 @@
 
     let current = true
     stats = { likes: null, views: null }
-    ;(async () => {
+    // Not part of the first load: wait until the browser is idle (the numbers are not critical)
+    const cancel = whenIdle(async () => {
       const counts = await fetchEngagement(slug)
       if (!current || !counts) return
       stats = withOwnActions(counts, slug)
@@ -43,9 +45,10 @@
       if (!result) return
       setEngaged('view', slug)
       if (current && result.changed) stats.views = result.count
-    })()
+    })
     return () => {
       current = false
+      cancel()
     }
   })
 

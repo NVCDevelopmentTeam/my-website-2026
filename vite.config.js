@@ -156,5 +156,25 @@ export default defineConfig({
     modulePreload: false,
     target: ['es2022', 'chrome89', 'safari15', 'firefox89'],
     chunkSizeWarningLimit: 600
+  },
+
+  // Client bundle only (the server build is just for prerendering). Every chunk is one more request on
+  // a slow link, so the Svelte runtime becomes one file and code that several routes share another;
+  // the routes themselves and /admin (Sveltia) stay separate and are loaded only where they are used.
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                { name: 'svelte', test: /node_modules[/\\]svelte[/\\]/, priority: 20 },
+                { name: 'shared', test: /[/\\]src[/\\]lib[/\\]/, minShareCount: 2, priority: 10 }
+              ]
+            }
+          }
+        }
+      }
+    }
   }
 })
