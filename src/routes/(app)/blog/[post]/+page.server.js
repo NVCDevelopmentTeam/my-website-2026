@@ -51,7 +51,26 @@ export async function load({ params }) {
       }
     }
 
-    // Merge prevPost and nextPost into metadata
+    // Related posts, by what they share with this one (a tag counts double). They are internal links:
+    // more to read at the end of a post, and a path for crawlers from post to post. The previous and
+    // next post are left out, they are linked right above. `allPosts` is newest first and the sort is
+    // stable, so equal scores stay newest first.
+    const shared = (/** @type {string[]} */ a = [], /** @type {string[]} */ b = []) =>
+      a.filter((item) => b.includes(item)).length
+    const related = allPosts
+      .filter((p) => ![slug, prevPost?.slug, nextPost?.slug].includes(p.slug))
+      .map((p) => ({
+        p,
+        score:
+          2 * shared(p.metadata.tags, metadata.tags) +
+          shared(p.metadata.categories, metadata.categories)
+      }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(({ p }) => ({ slug: p.slug, title: p.metadata.title, date: p.metadata.date }))
+
+    // Merge prevPost, nextPost and related into metadata
     return {
       post: {
         slug,
@@ -59,7 +78,8 @@ export async function load({ params }) {
         metadata: {
           ...metadata,
           prevPost,
-          nextPost
+          nextPost,
+          related
         }
       }
     }

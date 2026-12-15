@@ -3,7 +3,6 @@
   import PostsList from '#lib/components/PostsList.svelte'
   import SEO from '#lib/components/SEO.svelte'
   import { siteConfig } from '#lib/config.js'
-  import { serializeSchema } from '#lib/utils/seo.js'
 
   let { data } = $props()
 
@@ -11,23 +10,11 @@
   const latestPosts = $derived(data?.latestPosts || [])
 
   // SEO Config
-  // Same "Trang — Tên site" pattern as every other page, so the site name is part of the
-  // title that browsers and screen readers announce on the home page too
-  const seoTitle = $derived(`${data.metadata?.title || 'Trang chủ'} — ${siteConfig.title}`)
+  // "Tên site — khẩu hiệu": the site name leads and the title says what the site is about, which is
+  // also what browsers and screen readers announce on the home page. The description is the site's own,
+  // unless the home page sets one in its frontmatter.
+  const seoTitle = $derived(`${siteConfig.title} — ${siteConfig.tagline}`)
   const seoDescription = $derived(data.metadata?.description || siteConfig.description)
-
-  // Structured Data (JSON-LD)
-  const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: siteConfig.title,
-    description: siteConfig.description,
-    url: siteConfig.siteUrl,
-    author: {
-      '@type': 'Person',
-      name: siteConfig.author.name
-    }
-  }
 </script>
 
 <SEO
@@ -41,11 +28,6 @@
     site_name: siteConfig.title
   }}
 />
-
-<svelte:head>
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-  {@html serializeSchema(websiteSchema)}
-</svelte:head>
 
 <div class="space-y-16">
   <!-- Personal Intro Section (Hero) - Clean & Focused -->

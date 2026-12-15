@@ -147,6 +147,10 @@ export async function handle({ event, resolve }) {
     transformPageChunk: ({ html }) =>
       html
         .replace('</head>', (end) => hydrationLinks(event, html) + end)
+        // The CMS (Sveltia) loads GitHub's API, avatars and its own scripts: no policy for /admin
+        .replace(/<meta http-equiv="content-security-policy"[^>]*>/, (csp) =>
+          event.route.id === '/admin' ? '' : csp
+        )
         .replace(GLOBAL_STYLES_LINK, (link, file) => {
           try {
             return `<style>${readGlobalStyles(file)}</style>`

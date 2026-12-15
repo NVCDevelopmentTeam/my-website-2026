@@ -16,18 +16,6 @@
   })
 
   onMount(() => {
-    // The background photo (large screens) starts to load only when the page is done and the
-    // browser has nothing else to do, so its fade-in never competes with hydration
-    const showBackground = () => {
-      if (isLightMode()) return
-      const show = () => document.documentElement.classList.add('bg-ready')
-      if ('requestIdleCallback' in window) requestIdleCallback(show, { timeout: 3000 })
-      else setTimeout(show, 1000)
-    }
-
-    if (document.readyState === 'complete') showBackground()
-    else window.addEventListener('load', showBackground, { once: true })
-
     // SvelteKit preloads a page on mouse hover and touch; keyboard and screen-reader users never
     // hover, so start loading a link's page when it receives focus too.
     /** @param {FocusEvent} e */
@@ -87,7 +75,7 @@
 
 <!--
   Outer wrapper has no background of its own: the body carries the page colour and the site
-  background image (layout.css), and each layout draws its own solid surface on top.
+  background gradient (layout.css), and each layout draws its own solid surface on top.
 -->
 <div
   class="min-h-screen flex flex-col text-gray-950 selection:bg-sky-100 dark:text-gray-50 dark:selection:bg-sky-900/30"

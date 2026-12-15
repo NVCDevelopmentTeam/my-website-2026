@@ -73,6 +73,113 @@ html.menu-open {
   color-scheme: dark;
 }
 
+/* Windows High Contrast / forced colours: the system palette replaces decoration, and paper needs
+   no background either */
+@media (forced-colors: active), print {
+  body::before {
+    display: none;
+  }
+}
+
+/* Windows High Contrast / forced colours: background colours are replaced by the system palette,
+   so the current page in the menu needs a cue that is not a background. */
+@media (forced-colors: active) {
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Line breaking, tuned for Vietnamese (words are separated by spaces, no hyphenation):
+   - headings are balanced, so a title never ends with a lone short word on its last line;
+   - paragraphs avoid a single short word on the last line;
+   - a very long word (an e-mail address, a URL) wraps instead of pushing the page wider than the
+     screen; ordinary text is not affected. */
+main :where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+main :where(p, li, td, th) {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+/* Code blocks wrap instead of scrolling sideways: no scrolling area to reach with the keyboard
+   (it would need a tab stop) and nothing is cut off at 400% zoom (WCAG 1.4.10 Reflow). */
+main pre,
+main .prose pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+}
+
+main :where(a, h1, h2, h3, h4),
+nav[aria-label='Đường dẫn trang'] :where(a, li, span) {
+  overflow-wrap: anywhere;
+}
+
+/* SvelteKit's built-in route announcer is replaced by the one in the app layout (one announcement
+   in every window mode instead of two in some of them). */
+#svelte-announcer {
+  display: none;
+}
+
+/* Theme toggle: change all colours in one frame, no transitions or animations. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+body {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-y: scroll; /* prevent CLS from scrollbar appearing */
+}
+
+/* ── 4b. SITE BACKGROUND ──
+   A static photo (static/img/background.avif, 5 kB, served by Netlify's CDN like any file of
+   /img) under a quiet two-glow gradient (the blue of the links, the orange of the logo). The
+   gradient is see-through, so it tints and softens the photo, and it is the whole background
+   where AVIF is not supported. One fixed layer behind the page; it only shows in the gutters
+   around the boxed page on desktop, content always stays on a solid surface (no contrast issue).
+   The dark theme only swaps the colour variables below. */
+:root {
+  --bg-wash-top: rgb(238 243 248 / 0.86);
+  --bg-wash-bottom: rgb(248 245 239 / 0.86);
+  --bg-glow-blue: rgb(7 89 133 / 0.18);
+  --bg-glow-orange: rgb(251 146 60 / 0.2);
+}
+
+.dark {
+  --bg-wash-top: rgb(11 19 34 / 0.9);
+  --bg-wash-bottom: rgb(9 14 25 / 0.93);
+  --bg-glow-blue: rgb(56 189 248 / 0.12);
+  --bg-glow-orange: rgb(251 146 60 / 0.07);
+}
+
+@media (min-width: 64em) {
+  /* A fixed layer of its own (not `background-attachment: fixed`, which repaints on every scroll) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(54rem 36rem at 6% -10%, var(--bg-glow-blue), transparent 64%),
+      radial-gradient(48rem 34rem at 106% 2%, var(--bg-glow-orange), transparent 60%),
+      linear-gradient(180deg, var(--bg-wash-top), var(--bg-wash-bottom)),
+      url('/img/background.avif') center / cover;
+  }
+}
+
 /* Windows High Contrast / forced colours: background colours are replaced by the system palette,
    so the current page in the menu needs a cue that is not a background. */
 @media (forced-colors: active) {
@@ -114,82 +221,6 @@ nav[aria-label='Đường dẫn trang'] :where(a, li, span) {
    in every window mode instead of two in some of them). */
 #svelte-announcer {
   display: none;
-}
-
-/* Theme toggle: change all colours in one frame, no transitions or animations. */
-.theme-switching,
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: none !important;
-  animation: none !important;
-}
-
-body {
-  min-height: 100%;
-  font-family: var(--font-sans);
-  line-height: 1.6;
-  color: var(--c-text);
-  background: var(--c-bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-y: scroll; /* prevent CLS from scrollbar appearing */
-}
-
-/* ── 4b. SITE BACKGROUND (WordPress "custom background" behaviour) ──
-   The image sits behind the whole page (fixed, covering the viewport) and is visible in
-   the gutters around the boxed page on desktop (see routes/(app)/+layout.svelte). Content
-   always stays on a solid surface, so text contrast is unaffected. It is only requested on
-   wide screens — phones never download it. Replace src/lib/assets/background.webp (also from
-   the CMS media library) to change it; keep it small, it is a decoration. */
-@media (min-width: 64em) {
-  /* The image lives on its own fixed layer instead of `background-attachment: fixed` on the
-     body: a fixed-attachment background is repainted on every scroll frame, which made scrolling
-     (and jumping back to the top with the Home key) stutter. A fixed layer is composited by the
-     GPU and not repainted while scrolling. It looks exactly the same. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.6s ease-out;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
-  }
-
-  /* The photo is only decoration: it is requested after the page has loaded and has become
-     interactive (the root layout adds the class `bg-ready`), so it never delays the page, and
-     then fades in. Not on weak phones, slow connections or Data Saver. */
-  .bg-ready body::before {
-    opacity: 1;
-    background-image: url('../lib/assets/background.webp?no-inline');
-  }
-
-  /* Dimmed in dark mode so the page does not glare. A layer of its own whose only change is its
-     opacity: switching the theme then costs the GPU one composited frame, where swapping the
-     background image of the big layer made the whole screen repaint (and stutter). */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: rgb(0 0 0 / 0.7);
-    opacity: 0;
-  }
-
-  .dark.bg-ready body::after {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    body::before {
-      transition: none;
-    }
-  }
 }
 
 /* ── 5. MEDIA / IMAGES ────────────────────────────────────── */

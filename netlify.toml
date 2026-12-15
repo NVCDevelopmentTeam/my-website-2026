@@ -1,6 +1,9 @@
-# Static site (adapter-static): every page is prerendered at build time and served
-# from Netlify's CDN. The only server code is one small Function (likes and reads, see
-# [functions] below); no Edge Functions and no server runtime.
+# Static site (adapter-static): every page is prerendered at build time and served by Netlify's CDN,
+# plus one small Function (likes and reads of the posts, see netlify/functions/engagement.mjs).
+# Netlify keeps every static file on its edge until the next deploy, so only the BROWSER cache is
+# set below. HTML and data files keep Netlify's default `max-age=0, must-revalidate`: the CDN
+# answers a conditional request with a tiny 304, and a page can never point to build files of an
+# older deploy.
 [build]
   command = "pnpm build"
   publish = "build"
@@ -8,93 +11,60 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# Content-hashed build assets never change: cache for a year.
-[[headers]]
-  for = "/_app/immutable/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# Server-side caching. Everything below expires by itself, so nothing lingers on the devices of people who stop visiting.
-#   • HTML and data files keep Netlify's default `max-age=0, must-revalidate`: the CDN answers
-#     a conditional request with a tiny 304, and a page can never reference build files of
-#     an older deploy (which a long-lived cached copy of the HTML could).
-#   • Hashed build files (above): one year, immutable.
-#   • Unhashed images and icons: a day, and served stale for a week while they refresh.
-[[headers]]
-  for = "/favicon.svg"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/logo.svg"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/og-image.jpg"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/apple-touch-icon.png"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/pwa-192x192.png"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/pwa-512x512.png"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/maskable-512x512.png"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[headers]]
-  for = "/manifest.json"
-  [headers.values]
-    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-# Likes and reads of the posts: netlify/functions/engagement.mjs. Counts per visitor, stored in this
-# site's own Netlify Blobs; the data of deleted posts is cleaned up by itself. No setup needed.
 [functions]
   directory = "netlify/functions"
 
-# Small crawler files: an hour in the browser, a day stale-while-revalidate. They change rarely and
-# every request for them costs a request credit.
+# Header paths may only end in `*`: Netlify drops everything after the first `*`, so "/*.png" would
+# match the WHOLE site. That is why every image and icon lives in one folder, static/img.
+[[headers]]
+  for = "/_app/immutable/*" # content-hashed build files never change
+  values = { Cache-Control = "public, max-age=31536000, immutable" }
+
+[[headers]]
+  for = "/img/*" # images and icons: a week, then stale for a month while they refresh
+  values = { Cache-Control = "public, max-age=604800, stale-while-revalidate=2592000" }
+
+[[headers]]
+  for = "/manifest.json"
+  values = { Cache-Control = "public, max-age=86400, stale-while-revalidate=604800" }
+
+# Small crawler files: an hour, then stale for a day (every request for them costs a request credit)
 [[headers]]
   for = "/robots.txt"
-  [headers.values]
-    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+  values = { Cache-Control = "public, max-age=3600, stale-while-revalidate=86400" }
 
 [[headers]]
   for = "/ads.txt"
-  [headers.values]
-    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+  values = { Cache-Control = "public, max-age=3600, stale-while-revalidate=86400" }
 
 [[headers]]
   for = "/sitemap.xml"
-  [headers.values]
-    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+  values = { Cache-Control = "public, max-age=3600, stale-while-revalidate=86400" }
 
 [[headers]]
   for = "/rss.xml"
-  [headers.values]
-    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+  values = { Cache-Control = "public, max-age=3600, stale-while-revalidate=86400" }
 
-# Safe, AdSense-compatible security headers. No CSP / Permissions-Policy on purpose:
-# a restrictive policy silently blocks Google AdSense scripts and ad frames.
+# Security headers of every response. The Content Security Policy is not here: it differs per page
+# (script hashes), so SvelteKit writes it into each page (`csp` in vite.config.js).
+# HSTS keeps browsers on HTTPS; COOP keeps other sites' windows away from ours but still lets the
+# CMS login (a popup we open ourselves) talk back; Permissions-Policy switches off what a blog never uses.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    # Where machines find the Markdown index of the site (llms.txt convention)
+    Link = '</llms.txt>; rel="describedby"; type="text/markdown"'
+
+# The function and its JSON are data, not pages: never in a search index
+[[headers]]
+  for = "/api/*"
+  values = { X-Robots-Tag = "noindex" }
 
 # The CMS must never be indexed or framed.
 [[headers]]

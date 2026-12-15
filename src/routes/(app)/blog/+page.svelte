@@ -14,7 +14,7 @@
   // SEO configuration
   const seoConfig = getSeoConfig({
     title: 'Blog',
-    description: siteConfig.description,
+    description: `Tất cả bài viết của ${siteConfig.title}, mới nhất trước: chia sẻ về lập trình, nghề nghiệp và cuộc sống.`,
     url: '/blog'
   })
 </script>

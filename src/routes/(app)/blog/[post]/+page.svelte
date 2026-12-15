@@ -7,8 +7,10 @@
   import LikeAndShare from '#lib/components/LikeAndShare.svelte'
   import FAQ from '#lib/components/FAQ.svelte'
   import PostNavigation from '#lib/components/PostNavigation.svelte'
+  import RelatedPosts from '#lib/components/RelatedPosts.svelte'
   import SEO from '#lib/components/SEO.svelte'
-  import { getSeoConfig, serializeSchema } from '#lib/utils/seo.js'
+  import { getSeoConfig } from '#lib/utils/seo.js'
+  import { blogPosting } from '#lib/utils/schema.js'
   import {
     fetchEngagement,
     hasEngaged,
@@ -58,58 +60,16 @@
         publishedTime: metadata?.date,
         modifiedTime: metadata?.updated || metadata?.date,
         author: metadata?.author || siteConfig.author.name,
+        section: metadata?.categories?.[0],
         tags: metadata?.tags || []
-      }
+      },
+      schema: [blogPosting(metadata)],
+      markdown: `/blog/${metadata?.slug}.md`
     })
-  )
-
-  const jsonLdString = $derived(
-    metadata
-      ? serializeSchema({
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: metadata.title,
-          description: metadata.description,
-          image: metadata.image
-            ? `${siteConfig.siteUrl}${metadata.image}`
-            : `${siteConfig.siteUrl}/og-image.jpg`,
-          datePublished: metadata.date,
-          dateModified: metadata.updated || metadata.date,
-          author: {
-            '@type': 'Person',
-            name: metadata.author || siteConfig.author.name,
-            url: siteConfig.siteUrl
-          },
-          publisher: {
-            '@type': 'Organization',
-            name: siteConfig.title,
-            logo: {
-              '@type': 'ImageObject',
-              url: `${siteConfig.siteUrl}/pwa-512x512.png`
-            }
-          },
-          mainEntityOfPage: {
-            '@type': 'WebPage',
-            '@id': `${siteConfig.siteUrl}/blog/${metadata.slug}`
-          },
-          keywords: metadata.tags?.join(', ') || '',
-          articleSection: metadata.categories?.[0] || 'Blog',
-          wordCount: metadata.wordCount || 0,
-          timeRequired: `PT${metadata.readingTime || 5}M`
-        })
-      : ''
   )
 </script>
 
 <SEO {...seoConfig} />
-
-<!-- Structured Data for Article -->
-<svelte:head>
-  {#if metadata}
-    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-    {@html jsonLdString}
-  {/if}
-</svelte:head>
 
 <div class="px-[var(--gutter)]">
   {#if metadata}
@@ -153,7 +113,7 @@
           <LikeAndShare slug={metadata.slug} bind:likes={stats.likes} />
         </div>
         <!-- Hidden meta for SEO -->
-        <meta itemprop="image" content={metadata.image || '/og-image.jpg'} />
+        <meta itemprop="image" content={metadata.image || siteConfig.ogImage} />
         <meta itemprop="description" content={metadata.description} />
       </header>
 
@@ -181,6 +141,8 @@
         </div>
 
         <PostNavigation post={{ metadata }} />
+
+        <RelatedPosts post={{ metadata }} />
       </footer>
     </article>
   {/if}

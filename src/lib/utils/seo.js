@@ -15,7 +15,7 @@ export const defaultSeoConfig = {
     site_name: siteConfig.title,
     images: [
       {
-        url: siteConfig.siteUrl + '/og-image.jpg',
+        url: siteConfig.siteUrl + siteConfig.ogImage,
         width: 1200,
         height: 630,
         alt: siteConfig.title
@@ -28,7 +28,7 @@ export const defaultSeoConfig = {
     // intentionally not set — a GitHub URL there is invalid and ignored.
     title: siteConfig.title,
     description: siteConfig.description,
-    image: siteConfig.siteUrl + '/og-image.jpg'
+    image: siteConfig.siteUrl + siteConfig.ogImage
   }
 }
 
@@ -40,13 +40,24 @@ export const defaultSeoConfig = {
  * @param {string} params.url
  * @param {string} [params.image]
  * @param {string} [params.type] - OpenGraph type: 'website' | 'article'
- * @param {{ publishedTime?: string, modifiedTime?: string, author?: string, tags?: string[] } | null} [params.article] - Article metadata
+ * @param {{ publishedTime?: string, modifiedTime?: string, author?: string, section?: string, tags?: string[] } | null} [params.article] - Article metadata
+ * @param {object[]} [params.schema] - extra JSON-LD nodes of the page (see schema.js)
+ * @param {string} [params.markdown] - URL of the markdown version of the page (llms.txt convention)
  */
-export function getSeoConfig({ title, description, url, image, type = 'website', article = null }) {
+export function getSeoConfig({
+  title,
+  description,
+  url,
+  image,
+  type = 'website',
+  article = null,
+  schema = [],
+  markdown = ''
+}) {
   var fullTitle = title + ' — ' + siteConfig.title
   var fullUrl = siteConfig.siteUrl + (url === '/' ? '' : url)
   var seoDescription = description || siteConfig.description
-  var seoImage = image ? siteConfig.siteUrl + image : siteConfig.siteUrl + '/og-image.jpg'
+  var seoImage = image ? siteConfig.siteUrl + image : siteConfig.siteUrl + siteConfig.ogImage
 
   /** @type {Record<string, any>} */
   var ogData = {
@@ -55,16 +66,24 @@ export function getSeoConfig({ title, description, url, image, type = 'website',
     title: fullTitle,
     description: seoDescription,
     url: fullUrl,
-    images: [{ url: seoImage, alt: title }]
+    // The default image is the 1200×630 social preview: tell the platforms, so they need not download it first
+    images: [
+      {
+        url: seoImage,
+        alt: title,
+        ...(image ? {} : { width: 1200, height: 630, type: 'image/jpeg' })
+      }
+    ]
   }
 
-  // Add article-specific OpenGraph properties
+  // Article properties, named the way the article:* tags are written
   if (type === 'article' && article) {
     ogData.article = {
-      publishedTime: article.publishedTime,
-      modifiedTime: article.modifiedTime,
-      authors: article.author ? [article.author] : [],
-      tags: article.tags || []
+      published_time: article.publishedTime,
+      modified_time: article.modifiedTime,
+      author: article.author ? [article.author] : [],
+      section: article.section,
+      tag: article.tags || []
     }
   }
 
@@ -73,6 +92,8 @@ export function getSeoConfig({ title, description, url, image, type = 'website',
     title: fullTitle,
     description: seoDescription,
     canonical: fullUrl,
+    schema,
+    markdown,
     openGraph: ogData,
     twitter: {
       ...defaultSeoConfig.twitter,

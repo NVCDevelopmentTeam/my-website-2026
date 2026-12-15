@@ -1,0 +1,6 @@
+# Addresses that feed readers and crawlers guess; one rule per line
+/feed /rss.xml 301
+/rss /rss.xml 301
+/feed.xml /rss.xml 301
+/atom.xml /rss.xml 301
+/sitemap_index.xml /sitemap.xml 301

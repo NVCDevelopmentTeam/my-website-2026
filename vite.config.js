@@ -1,4 +1,6 @@
 // vite.config.js
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { sveltekit } from '@sveltejs/kit/vite'
 import adapter from '@sveltejs/adapter-static'
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'
@@ -59,10 +61,15 @@ const primeFirstRequest = {
   }
 }
 
+/** CSP hash of the inline theme script of src/app.html (recomputed on every build) */
+const themeScript = `sha256-${createHash('sha256')
+  .update(/<script>([\s\S]*?)<\/script>/.exec(readFileSync('src/app.html', 'utf8'))?.[1] ?? '')
+  .digest('base64')}`
+
 export default defineConfig({
   // Pre-bundle common dependencies upfront to avoid mid-session re-optimization reloads
   optimizeDeps: {
-    include: ['svelte-seo', '@sveltia/cms']
+    include: ['@sveltia/cms']
   },
 
   server: {
@@ -96,9 +103,42 @@ export default defineConfig({
         fallback: '404.html'
       }),
       inlineStyleThreshold: 30720,
+      // Content Security Policy of the public pages (a <meta> tag in each prerendered page, scripts by
+      // hash). The site needs nothing from other origins, so nothing else is allowed; to use an
+      // external service (a video, an ad script) add its origin to the matching directive.
+      // Inline styles stay allowed (UnoCSS and SvelteKit write <style> elements). /admin is exempt, see hooks.server.js.
+      csp: {
+        mode: 'hash',
+        directives: {
+          'default-src': ['self'],
+          'script-src': ['self', /** @type {`sha256-${string}`} */ (themeScript)],
+          'style-src': ['self', 'unsafe-inline'],
+          'img-src': ['self', 'data:'],
+          'connect-src': ['self'],
+          'form-action': ['self'],
+          'base-uri': ['self'],
+          'object-src': ['none'],
+          'upgrade-insecure-requests': true
+        }
+      },
       prerender: {
         handleUnseenRoutes: 'ignore',
-        crawl: true
+        // Netlify's Image CDN (/.netlify/images, see mdsvex.config.js) only exists once the site is on Netlify
+        handleHttpError: ({ path, message }) => {
+          if (!path.startsWith('/.netlify/')) throw new Error(message)
+        },
+        crawl: true,
+        // Not linked from any page, so the crawler would not find them
+        entries: [
+          '*',
+          '/manifest.json',
+          '/robots.txt',
+          '/sitemap.xml',
+          '/rss.xml',
+          '/llms.txt',
+          '/llms-full.txt',
+          '/.well-known/security.txt'
+        ]
       },
       version: {
         pollInterval: 0

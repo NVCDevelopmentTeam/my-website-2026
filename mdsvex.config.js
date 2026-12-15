@@ -32,33 +32,40 @@ const DANGEROUS_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed', 
 export const prepareMarkdown = {
   name: 'commonmark-to-pfm-and-escape-braces',
   enforce: 'pre',
-  transform(code, id) {
-    if (!/\.(md|svx)$/.test(id.split('?')[0])) return null
+  // mdsvex's own transform has `order: 'pre'`, which Vite runs before any plain hook whatever the
+  // `enforce` of the plugin. Without the same order here this ran on mdsvex's *output* and escaped the
+  // braces of its generated <script> blocks (the `&#123;` Unexpected token errors in the dev log)
+  transform: {
+    order: 'pre',
+    handler(code, id) {
+      // `?raw` imports (the llms.txt / .md endpoints) want the file exactly as it is on disk
+      if (id.includes('?raw') || !/\.(md|svx)$/.test(id.split('?')[0])) return null
 
-    let fence = ''
-    code = migrate(code)
-    let frontmatter = false
-    const lines = code.split('\n').map((line, i) => {
-      if (i === 0 && line.trim() === '---') return ((frontmatter = true), line)
-      if (frontmatter) return ((frontmatter = line.trim() !== '---'), line)
+      let fence = ''
+      code = migrate(code)
+      let frontmatter = false
+      const lines = code.split('\n').map((line, i) => {
+        if (i === 0 && line.trim() === '---') return ((frontmatter = true), line)
+        if (frontmatter) return ((frontmatter = line.trim() !== '---'), line)
 
-      const marker = /^\s{0,3}(`{3,}|~{3,})/.exec(line)?.[1]
-      if (fence) {
-        if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = ''
+        const marker = /^\s{0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+        if (fence) {
+          if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = ''
+          return line
+        }
+        if (marker) return ((fence = marker), line)
+
+        // even parts are prose, odd parts are inline code spans
         return line
-      }
-      if (marker) return ((fence = marker), line)
+          .split(/(`+[^`]*`+)/)
+          .map((part, n) =>
+            n % 2 ? part : part.replace(/(?<!\\)\{/g, '&#123;').replace(/(?<!\\)\}/g, '&#125;')
+          )
+          .join('')
+      })
 
-      // even parts are prose, odd parts are inline code spans
-      return line
-        .split(/(`+[^`]*`+)/)
-        .map((part, n) =>
-          n % 2 ? part : part.replace(/(?<!\\)\{/g, '&#123;').replace(/(?<!\\)\}/g, '&#125;')
-        )
-        .join('')
-    })
-
-    return { code: lines.join('\n'), map: null }
+      return { code: lines.join('\n'), map: null }
+    }
   }
 }
 
@@ -99,6 +106,20 @@ const site = {
 
         if (scratch.images > 1 && !node.attrs.loading) node.attrs.loading = 'lazy'
         if (!node.attrs.decoding) node.attrs.decoding = 'async'
+
+        // The address is known when the node closes: photos of static/img go through Netlify's Image
+        // CDN, which sends each device the right size in the best format (WebP/AVIF). Only in the
+        // production build: the dev server has no Image CDN.
+        return () => {
+          const src = node.attrs.src
+          if (process.env.NODE_ENV !== 'production' || !/^\/img\/.+\.(jpe?g|png)$/i.test(src))
+            return
+
+          node.attrs.srcset = [480, 800, 1200]
+            .map((width) => `/.netlify/images?url=${encodeURIComponent(src)}&w=${width} ${width}w`)
+            .join(', ')
+          node.attrs.sizes = '(min-width: 64em) 720px, 100vw'
+        }
       }
     },
 

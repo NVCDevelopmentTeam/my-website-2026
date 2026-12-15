@@ -7,10 +7,20 @@ export const siteConfig = {
   // Site Identity & Metadata
   title: 'Góc thư giãn',
   shortTitle: 'Góc thư giãn',
+  // The home page's <title> is "title — tagline"; the description (about 150 characters, what a search result
+  // shows) says what the site is for
+  tagline: 'Blog a11y, lập trình và cuộc sống',
   description:
-    'Lan tỏa nguồn năng lượng tích cực mỗi ngày qua những chia sẻ về lập trình và cuộc sống',
+    'Lan tỏa năng lượng tích cực mỗi ngày qua chia sẻ về lập trình, a11y và cuộc sống của Coding Nguyễn, một A11y Tester đi code dạo, test dạo.',
+  // Browser toolbar colour, the PWA theme colour and its splash background (light / dark theme)
+  themeColor: { light: '#075985', dark: '#0b1322' },
+  backgroundColor: { light: '#eef3f8', dark: '#0b1322' },
+  // Codes of Google Search Console and Bing Webmaster Tools ("HTML tag" method); a tag is written only when set
+  verification: { google: '', bing: '' },
   siteDomain: 'codingnguyen.netlify.app',
   siteUrl: 'https://codingnguyen.netlify.app',
+  ogImage: '/img/og-image.jpg', // 1200×630 social preview; images live in static/img (see netlify.toml)
+  logoImage: '/img/pwa-512x512.png', // publisher logo of the structured data
   language: 'vi',
   locale: 'vi_VN',
   timezone: 'Asia/ha-noi',
@@ -20,9 +30,8 @@ export const siteConfig = {
     name: 'Coding Nguyễn',
     email: 'contact@codingnguyen.dev',
     url: 'https://codingnguyen.netlify.app',
-    // Public Access Key for Web3Forms (https://web3forms.com/)
-    // DO NOT expose private or secret keys here as this file is accessible to the client.
-    accessKey: ''
+    jobTitle: 'Accessibility Tester', // structured data: who writes the site
+    knowsAbout: ['Web accessibility', 'Lập trình web']
   },
 
   // Sveltia CMS & Git integration backend settings.

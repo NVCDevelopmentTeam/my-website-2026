@@ -8,15 +8,17 @@
   /** @type {{ navPages?: { slug: string, metadata: { title: string } }[] }} */
   let { navPages = [] } = $props()
 
-  // One list drives both the desktop bar and the mobile overlay. Home comes first and Blog right
-  // after it, the other pages follow by title (navPages arrive sorted by title, which used to put
-  // "Trang chủ" in the middle of the menu).
+  // One list drives both the desktop bar and the mobile overlay. The logo in the header already
+  // links to the home page, so "Trang chủ" must never be the first (or the last) item: it would sit
+  // right next to the logo (or the breadcrumb that follows the header) and WAVE reports two
+  // neighbouring links to the same URL as a "Redundant link". Blog comes first, Home second, the
+  // other pages follow by title (navPages arrive sorted by title).
   const items = $derived.by(() => {
     const pages = navPages.map((p) => ({ href: pageHref(p.slug), title: p.metadata.title }))
 
     return [
-      ...pages.filter((item) => item.href === HOME_HREF),
       { href: '/blog', title: 'Blog' },
+      ...pages.filter((item) => item.href === HOME_HREF),
       ...pages.filter((item) => item.href !== HOME_HREF)
     ]
   })
@@ -106,7 +108,7 @@
 
 <nav class="flex flex-auto items-center justify-end" aria-label="Điều hướng chính">
   <!-- Menu bar (1024 px and wider): a plain list that wraps when it needs the room -->
-  <div class="hidden flex-auto items-center justify-end min-[64em]:flex">
+  <div data-menu="bar" class="hidden flex-auto items-center justify-end min-[64em]:flex">
     <ul
       class="m-0 max-w-full flex flex-wrap list-none items-center justify-end gap-x-3 gap-y-1 border border-gray-200 rounded-2xl bg-white px-4 py-2 shadow-md dark:border-gray-800 dark:bg-gray-950"
     >
@@ -117,7 +119,7 @@
   </div>
 
   <!-- Popup button + full-screen overlay: below 1024 px -->
-  <div class="min-[64em]:hidden">{@render popup()}</div>
+  <div data-menu="popup" class="min-[64em]:hidden">{@render popup()}</div>
 </nav>
 
 {#snippet popup()}

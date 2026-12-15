@@ -118,11 +118,15 @@ export function createEngagementApi({ store, getSlugs, getSecret }) {
       return json(
         { likes, views },
         200,
-        // One shared copy at Netlify's CDN for a few seconds, so a busy post does not run this
-        // function on every page view, and a number is never old. Browsers always ask the CDN.
+        // One shared copy at Netlify's CDN (Netlify's own guide for functions: s-maxage plus
+        // stale-while-revalidate, and `durable` so the copy is shared by all edge nodes instead of
+        // each one running the function). A page view then almost never waits for this function
+        // (its cold start and the Blobs listing are the slowest part of a post page). The numbers
+        // can be up to a minute old and are refreshed behind the visitor's back; what the visitor
+        // did themselves is added by the client (withOwnActions). Browsers always ask the CDN.
         {
           'Cache-Control': 'public, max-age=0, must-revalidate',
-          'Netlify-CDN-Cache-Control': 'public, s-maxage=20'
+          'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=60, stale-while-revalidate=600'
         }
       )
     }

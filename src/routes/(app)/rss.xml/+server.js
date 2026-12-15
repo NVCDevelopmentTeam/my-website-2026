@@ -1,89 +1,38 @@
-import { getFilteredPosts } from '#lib/data/posts.js'
-import { siteConfig } from '#lib/config.js'
-import { escapeXml } from '#lib/utils/escapeXml.js'
+import { siteConfig as site } from '#lib/config.js'
+import { abs } from '#lib/utils/schema.js'
+import { escapeXml as x } from '#lib/utils/escapeXml.js'
+import { file, newest, posts } from '#lib/utils/content.js'
 
 export const prerender = true
 export const trailingSlash = 'never'
 
-/**
- * Generate RSS feed for blog posts
- * Standard: RSS 2.0 with Atom namespace
- */
-export async function GET({ setHeaders }) {
-  setHeaders({
-    'Cache-Control': 'max-age=0, s-maxage=3600', // Cache 1 hour
-    'Content-Type': 'application/xml; charset=utf-8'
-  })
+const rfc822 = (/** @type {string | undefined} */ date) => new Date(date || 0).toUTCString()
 
-  try {
-    // Fetch all posts
-    const { posts = [] } = (await getFilteredPosts({ limit: -1 })) || {}
-
-    // Build RSS items
-    const items = posts
-      .map((post) => {
-        const postUrl = `${siteConfig.siteUrl}/blog/${post.slug}`
-        const pubDate = post.metadata?.date
-          ? new Date(post.metadata.date).toUTCString()
-          : new Date().toUTCString()
-
-        // Escape XML special characters
-        const title = escapeXml(post.metadata?.title || 'Untitled')
-        const description = escapeXml(post.metadata?.description || 'No description available')
-        const author = escapeXml(
-          post.metadata?.author || siteConfig.author?.name || siteConfig.title
-        )
-
-        const categoriesXml = Array.isArray(post.metadata?.categories)
-          ? post.metadata.categories
-              .map((cat) => `<category>${escapeXml(cat)}</category>`)
-              .join('\n      ')
-          : ''
-
-        return `
-    <item>
-      <guid isPermaLink="true">${postUrl}</guid>
-      <title>${title}</title>
-      <link>${postUrl}</link>
-      <description>${description}</description>
-      <pubDate>${pubDate}</pubDate>
-      <author>${author}</author>
-      ${categoriesXml}
-    </item>`
-      })
-      .join('')
-
-    // Build complete RSS feed
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" 
-     xmlns:atom="http://www.w3.org/2005/Atom"
-     xmlns:dc="http://purl.org/dc/elements/1.1/"
-     xmlns:content="http://purl.org/rss/1.0/modules/content/">
-  <channel>
-    <title>${escapeXml(siteConfig.title)}</title>
-    <link>${siteConfig.siteUrl}</link>
-    <description>${escapeXml(siteConfig.description)}</description>
-    <language>${siteConfig.language || 'vi'}</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${siteConfig.siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
-    ${items}
-  </channel>
-</rss>`
-
-    return new Response(xml.trim())
-  } catch (error) {
-    console.error('RSS generation error:', error)
-
-    // Return minimal valid RSS on error
-    const fallbackXml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
-  <channel>
-    <title>${escapeXml(siteConfig.title)}</title>
-    <link>${siteConfig.siteUrl}</link>
-    <description>${escapeXml(siteConfig.description)}</description>
-  </channel>
-</rss>`
-
-    return new Response(fallbackXml.trim())
-  }
-}
+export const GET = () =>
+  file(
+    `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>${x(site.title)}</title>
+  <link>${abs('/')}</link>
+  <description>${x(site.description)}</description>
+  <language>${site.language}</language>
+  <lastBuildDate>${rfc822(newest())}</lastBuildDate>
+  <atom:link href="${abs('/rss.xml')}" rel="self" type="application/rss+xml" />
+${posts
+  .map(
+    ({ slug, metadata: m }) => `  <item>
+    <title>${x(m.title)}</title>
+    <link>${abs(`/blog/${slug}`)}</link>
+    <guid isPermaLink="true">${abs(`/blog/${slug}`)}</guid>
+    <description>${x(m.description)}</description>
+    <pubDate>${rfc822(m.date)}</pubDate>
+    <dc:creator>${x(m.author || site.author.name)}</dc:creator>
+${(m.categories || []).map((category) => `    <category>${x(category)}</category>`).join('\n')}
+  </item>`
+  )
+  .join('\n')}
+</channel>
+</rss>`,
+    'application/rss+xml'
+  )

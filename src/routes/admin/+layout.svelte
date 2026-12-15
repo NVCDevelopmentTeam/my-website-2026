@@ -1,5 +1,4 @@
 <script>
-  import logo from '#lib/assets/logo.svg'
   import SkipLink from '#lib/components/SkipLink.svelte'
   import { siteConfig } from '#lib/config.js'
 
@@ -17,7 +16,7 @@
     <div class="mx-auto max-w-7xl flex items-center justify-between px-4 py-4">
       <a href="/admin" class="flex items-center gap-3">
         <img
-          src={logo}
+          src="/img/logo.svg"
           alt="Logo Coding Nguyễn"
           width="40"
           height="40"

@@ -27,8 +27,9 @@ export const load = async () => {
       repo: siteConfig?.backend?.repo || '',
       branch: siteConfig?.backend?.branch || 'main'
     },
-    media_folder: 'src/lib/assets',
-    public_folder: '/src/lib/assets',
+    // Uploads go to static/img: served as plain static files by Netlify's CDN (cache rule in netlify.toml)
+    media_folder: 'static/img',
+    public_folder: '/img',
     collections: [
       {
         name: 'pages',

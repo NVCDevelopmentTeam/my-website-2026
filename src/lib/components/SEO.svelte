@@ -1,73 +1,94 @@
 <script>
-  import SvelteSeo from 'svelte-seo'
   import { siteConfig } from '#lib/config.js'
+  import { pageGraph } from '#lib/utils/schema.js'
+  import { serializeSchema } from '#lib/utils/seo.js'
 
-  let { title, description, canonical, openGraph = {}, twitter = {} } = $props()
+  let {
+    title,
+    description,
+    canonical,
+    openGraph = {},
+    twitter = {},
+    schema = [],
+    markdown = ''
+  } = $props()
 
-  const og = $derived({
-    type: openGraph.type || 'website',
-    url: openGraph.url || canonical,
-    title: openGraph.title || title,
-    description: openGraph.description || description,
-    site_name: openGraph.site_name,
-    images: openGraph.images || [{ url: `${siteConfig.siteUrl}/og-image.jpg` }],
-    ...openGraph
-  })
-
-  const tw = $derived({
-    card: twitter.card || 'summary_large_image',
-    title: twitter.title || title,
-    description: twitter.description || description,
-    // Cards of type summary_large_image need an image: fall back to the Open Graph one
-    image: twitter.image || og.images?.[0]?.url,
-    site: twitter.site,
-    ...twitter
-  })
-
-  // svelte-seo renders a tag for every key it receives, even when the value is undefined
-  // (that produced empty `<meta name="twitter:site"/>` tags), so pass only values that exist.
-  const twitterTags = $derived(
-    Object.fromEntries(
-      Object.entries({
-        card: tw.card,
-        site: tw.site,
-        title: tw.title,
-        description: tw.description,
-        image: tw.image
-      }).filter(([, value]) => value)
-    )
+  const og = $derived(openGraph)
+  const article = $derived(og.article)
+  const image = $derived(
+    og.images?.[0] ?? {
+      url: `${siteConfig.siteUrl}${siteConfig.ogImage}`,
+      width: 1200,
+      height: 630,
+      type: 'image/jpeg',
+      alt: title
+    }
   )
 
-  // Keywords derived from tags if available
-  const keywords = $derived(
-    twitter.keywords || openGraph.keywords || (openGraph.tags ? openGraph.tags.join(', ') : '')
+  /** Profiles of the author: `rel="me"` proves they are one and the same person (IndieWeb, Mastodon, search engines) */
+  const profiles = Object.values(siteConfig.social).filter((url) => url.startsWith('http'))
+
+  /** Every <meta> of the page: [attribute, name, value]; the ones without a value are not written */
+  const metas = $derived(
+    [
+      ['name', 'description', description],
+      ['name', 'theme-color', siteConfig.themeColor.light],
+      ['name', 'google-site-verification', siteConfig.verification.google],
+      ['name', 'msvalidate.01', siteConfig.verification.bing],
+      ['name', 'keywords', article?.tag?.join(', ')],
+      [
+        'name',
+        'robots',
+        'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+      ],
+      ['property', 'og:type', og.type || 'website'],
+      ['property', 'og:url', og.url || canonical],
+      ['property', 'og:title', og.title || title],
+      ['property', 'og:description', og.description || description],
+      ['property', 'og:site_name', og.site_name],
+      ['property', 'og:locale', siteConfig.locale],
+      ['property', 'og:image', image.url],
+      ['property', 'og:image:alt', image.alt],
+      ['property', 'og:image:width', image.width],
+      ['property', 'og:image:height', image.height],
+      ['property', 'og:image:type', image.type],
+      ['property', 'article:published_time', article?.published_time],
+      ['property', 'article:modified_time', article?.modified_time],
+      ['property', 'article:section', article?.section],
+      ...(article?.author ?? []).map((/** @type {string} */ name) => [
+        'property',
+        'article:author',
+        name
+      ]),
+      ...(article?.tag ?? []).map((/** @type {string} */ tag) => ['property', 'article:tag', tag]),
+      ['name', 'twitter:card', twitter.card || 'summary_large_image'],
+      ['name', 'twitter:site', twitter.site],
+      ['name', 'twitter:title', twitter.title || title],
+      ['name', 'twitter:description', twitter.description || description],
+      ['name', 'twitter:image', twitter.image || image.url]
+    ].filter(([, , value]) => value)
   )
 </script>
 
-<SvelteSeo
-  {title}
-  {description}
-  {canonical}
-  {keywords}
-  openGraph={{
-    title: og.title,
-    description: og.description,
-    url: og.url,
-    type: og.type,
-    site_name: og.site_name,
-    images: og.images
-  }}
-  twitter={twitterTags}
-/>
-
 <svelte:head>
-  <!-- svelte-seo has no `robots` / `additionalMetaTags` props, so the extra tags live here.
-       Directives of several robots tags are combined by search engines (index,follow above). -->
-  <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <title>{title}</title>
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang={siteConfig.language} href={canonical} />
+  <link rel="alternate" hreflang="x-default" href={canonical} />
+  {#if markdown}<link rel="alternate" type="text/markdown" href={markdown} />{/if}
+  {#each profiles as url (url)}<link rel="me" href={url} />{/each}
+  {#each metas as [attribute, name, value] (name + value)}
+    <meta {...{ [attribute]: name }} content={value} />
+  {/each}
   {#if siteConfig.geo}
     <meta name="geo.region" content={siteConfig.geo.region} />
     <meta name="geo.placename" content={siteConfig.geo.placename} />
     <meta name="geo.position" content={siteConfig.geo.position} />
     <meta name="ICBM" content={siteConfig.geo.icbm} />
   {/if}
+  <!-- One JSON-LD document per page: site + author + this page (+ the article), linked by @id -->
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+  {@html serializeSchema(
+    pageGraph({ url: canonical, title: og.title || title, description, schema })
+  )}
 </svelte:head>

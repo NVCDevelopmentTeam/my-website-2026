@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <meta name="text-scale" content="scale" />
-    <meta name="theme-color" content="#0052FF" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/pwa-192x192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/img/pwa-192x192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
 
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,9 +20,20 @@
          visitor switched it to dark in this browsing session (sessionStorage: it is forgotten when
          the tab is closed). The system setting is deliberately not followed. Same key as
          ThemeSwitcher. -->
+    <!-- Without JavaScript the popup cannot open: show the menu bar instead of its button -->
+    <noscript>
+      <style>
+        [data-menu='bar'] {
+          display: flex !important;
+        }
+        [data-menu='popup'] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+
     <script>
       try {
-        localStorage.removeItem('theme-preference') // older versions kept the choice for ever
         document.documentElement.classList.toggle(
           'dark',
           sessionStorage.getItem('theme-preference') === 'dark'

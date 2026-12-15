@@ -1,57 +1,38 @@
 <script>
-  import { siteConfig } from '#lib/config.js'
   let status = $state('')
 
   /** @param {SubmitEvent} event */
   const handleSubmit = async (event) => {
     event.preventDefault()
-
-    if (!siteConfig.author.accessKey) {
-      status = 'Lỗi cấu hình: Chưa có Access Key (Web3Forms).'
-      console.error('Missing Web3Forms Access Key in siteConfig')
-      return
-    }
-
+    // `currentTarget` is only available synchronously, before the first await
+    const form = /** @type {HTMLFormElement} */ (event.currentTarget)
     status = 'Đang gửi...'
 
-    // Keep the form: `currentTarget` is only available synchronously, before the first await
-    const form = /** @type {HTMLFormElement} */ (event.currentTarget)
-    const formData = new FormData(form)
-    const object = Object.fromEntries(formData)
-    const json = JSON.stringify(object)
-
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      // Netlify Forms: the fields and the form name, POSTed to any path of the site
+      const body = new URLSearchParams(/** @type {any} */ (new FormData(form)))
+      const response = await fetch('/', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: json
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
       })
+      if (!response.ok) throw new Error(String(response.status))
 
-      if (!response.ok) {
-        console.error(`Web3Forms API error: ${response.status} ${response.statusText}`)
-        status = 'Máy chủ phản hồi lỗi, vui lòng thử lại sau.'
-        return
-      }
-
-      const result = await response.json()
-
-      if (result.success) {
-        status = 'Gửi thành công! Cảm ơn bạn đã liên hệ.'
-        form.reset()
-      } else {
-        status = 'Có lỗi xảy ra, vui lòng thử lại.'
-      }
-    } catch (err) {
-      console.error(err)
-      status = 'Không thể kết nối đến máy chủ.'
+      status = 'Gửi thành công! Cảm ơn bạn đã liên hệ.'
+      form.reset()
+    } catch {
+      status = 'Không gửi được lời nhắn, vui lòng thử lại sau.'
     }
   }
 </script>
 
+<!-- Netlify Forms finds this form in the built HTML (data-netlify) and keeps the messages in the
+     site's dashboard, with spam filtering; without JavaScript it is a normal POST. -->
 <form
+  name="contact"
+  method="POST"
+  data-netlify="true"
+  {...{ 'netlify-honeypot': 'bot-field' }}
   onsubmit={handleSubmit}
   class="mx-auto max-w-lg w-full flex flex-col border border-gray-100 rounded-2xl bg-white p-6 shadow-xl transition-colors space-y-6 dark:border-gray-800 dark:bg-gray-900 sm:p-8"
 >
@@ -62,14 +43,12 @@
     </p>
   </div>
 
-  <input type="hidden" name="access_key" value={siteConfig.author.accessKey} />
+  <input type="hidden" name="form-name" value="contact" />
 
-  <!-- Honeypot: hidden from real users via display: none, but bots that
-       auto-fill every field will trip it. Web3Forms silently rejects the
-       submission when this field is non-empty. -->
+  <!-- Honeypot: hidden from real users, bots that fill every field give themselves away -->
   <div hidden>
-    <label for="botcheck">Không đánh dấu ô này</label>
-    <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" />
+    <label for="bot-field">Không điền ô này</label>
+    <input id="bot-field" name="bot-field" tabindex="-1" autocomplete="off" />
   </div>
 
   <div class="space-y-2">

@@ -91,45 +91,65 @@
   {/if}
 </svelte:head>
 
+{#snippet chevron()}
+  <svg
+    class="mx-2 h-5 w-5 flex-shrink-0 text-gray-400 dark:text-gray-600"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 20 20"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+      clip-rule="evenodd"
+    />
+  </svg>
+{/snippet}
+
+{#snippet crumbContent(/** @type {{ name: string, href: string, isActive?: boolean }} */ crumb)}
+  {#if crumb.isActive}
+    <!-- Current page (no link) -->
+    <span class="text-gray-950 font-black dark:text-gray-50" aria-current="page">
+      {crumb.name}
+    </span>
+  {:else}
+    <!-- Link to previous pages -->
+    <a
+      href={crumb.href}
+      class="text-gray-950 font-bold transition-colors dark:text-gray-50 hover:text-sky-800 dark:hover:text-sky-400"
+    >
+      {crumb.name}
+    </a>
+  {/if}
+{/snippet}
+
 {#if crumbs.length > 0}
   <nav aria-label="Đường dẫn trang" class="mb-6 px-[var(--gutter)] py-4">
     <ol
       class="m-0 flex flex-wrap list-none items-center gap-y-1 p-0 text-sm text-gray-950 dark:text-gray-50"
     >
       {#each crumbs as crumb, i (crumb.href)}
-        <li class="flex items-center">
-          <!-- Separator icon -->
-          {#if i > 0}
-            <svg
-              class="mx-2 h-5 w-5 flex-shrink-0 text-gray-400 dark:text-gray-600"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                clip-rule="evenodd"
-              />
-            </svg>
-          {/if}
-
-          <!-- Current page (no link) -->
-          {#if crumb.isActive}
-            <span class="text-gray-950 font-black dark:text-gray-50" aria-current="page">
-              {crumb.name}
-            </span>
-            <!-- Link to previous pages -->
-          {:else}
-            <a
-              href={crumb.href}
-              class="text-gray-950 font-bold transition-colors dark:text-gray-50 hover:text-sky-800 dark:hover:text-sky-400"
-            >
-              {crumb.name}
-            </a>
-          {/if}
-        </li>
+        {#if i === 0}
+          <!-- Below 1024 px the logo (the link right before this trail) is the way home. A second
+               link to the same page next to it is what WAVE reports as "Redundant link", so the
+               home crumb only shows from 1024 px up, where the menu sits between the two.
+               The BreadcrumbList data above keeps it. -->
+          <li class="hidden items-center min-[64em]:flex">
+            {@render crumbContent(crumb)}
+          </li>
+        {:else if i === 1}
+          <li class="flex items-center">
+            <!-- The separator after the home crumb goes with it -->
+            <span class="hidden min-[64em]:contents">{@render chevron()}</span>
+            {@render crumbContent(crumb)}
+          </li>
+        {:else}
+          <li class="flex items-center">
+            {@render chevron()}
+            {@render crumbContent(crumb)}
+          </li>
+        {/if}
       {/each}
     </ol>
   </nav>
