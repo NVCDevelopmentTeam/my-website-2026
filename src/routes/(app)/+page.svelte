@@ -10,15 +10,16 @@
   const latestPosts = $derived(data?.latestPosts || [])
 
   // SEO Config
-  // "Tên site — khẩu hiệu": the site name leads and the title says what the site is about, which is
-  // also what browsers and screen readers announce on the home page. The description is the site's own,
-  // unless the home page sets one in its frontmatter.
+  // <title> is "Trang chủ — Tên site", like every other page ("Giới thiệu — Tên site"): a screen reader
+  // reads the title first, and without the words "Trang chủ" the home page cannot be told apart from
+  // the site's other pages. Social cards and the JSON-LD keep the longer "Tên site — khẩu hiệu".
+  const pageTitle = `Trang chủ — ${siteConfig.title}`
   const seoTitle = $derived(`${siteConfig.title} — ${siteConfig.tagline}`)
   const seoDescription = $derived(data.metadata?.description || siteConfig.description)
 </script>
 
 <SEO
-  title={seoTitle}
+  title={pageTitle}
   description={seoDescription}
   canonical={siteConfig.siteUrl}
   openGraph={{
@@ -27,6 +28,7 @@
     description: seoDescription,
     site_name: siteConfig.title
   }}
+  twitter={{ title: seoTitle }}
 />
 
 <div class="space-y-16">

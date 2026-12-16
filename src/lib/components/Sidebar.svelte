@@ -88,8 +88,8 @@
             <a
               href="/blog/category/{category.slug}"
               class="group flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors duration-200 {isActive
-                ? 'bg-sky-50 text-sky-700 font-black dark:bg-sky-950/50 dark:text-sky-300'
-                : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 hover:text-sky-700 dark:hover:bg-gray-800 dark:hover:text-sky-300'}"
+                ? 'bg-sky-50 text-sky-800 font-black dark:bg-sky-950/50 dark:text-sky-300'
+                : 'text-gray-700 hover:bg-gray-50 dark:text-gray-300 hover:text-sky-800 dark:hover:bg-gray-800 dark:hover:text-sky-300'}"
             >
               <span class="text-sm font-semibold transition-transform group-hover:translate-x-0.5">
                 {category.title}
@@ -107,7 +107,7 @@
       <div class="mt-4 border-t border-gray-100 pt-3 dark:border-gray-800">
         <a
           href="/blog/category"
-          class="text-sm text-sky-700 font-black tracking-wider uppercase dark:text-sky-400 hover:underline"
+          class="text-sm text-sky-800 font-black tracking-wider uppercase dark:text-sky-400 hover:underline"
         >
           Khám phá tất cả danh mục
           <span aria-hidden="true">→</span>

@@ -201,7 +201,7 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.15em;
-    color: #0369a1;
+    color: #075985;
   }
   :global(.dark) .recent-posts__view-all {
     color: #38bdf8;
