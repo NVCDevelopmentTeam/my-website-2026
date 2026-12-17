@@ -1,7 +1,0 @@
-
-[build]
-  command = "pnpm build"
-  publish = "build"
-[build.environment]
-  pnpm_VERSION = "12.9.0"
-  pnpm_FLAGS = "--no-ignore-optional"
