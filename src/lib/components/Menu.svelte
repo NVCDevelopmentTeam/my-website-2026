@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { afterNavigate, preloadData } from '$app/navigation'
   import NavLink from './NavLink.svelte'
-  import { isLightMode } from '#lib/utils/device.js'
+  import { isFullscreen, isLightMode } from '#lib/utils/device.js'
   import { HOME_HREF, pageHref } from '#lib/utils/url.js'
 
   /** @type {{ navPages?: { slug: string, metadata: { title: string } }[] }} */
@@ -58,20 +58,31 @@
   // Bar or popup. From 1024 px (64em) the menu is a plain list in the header, as wide as the room
   // allows, and wraps onto more lines if it must; below that it is the popup button (the popup of
   // WordPress Twenty Twenty-Five / WordPress.org). An ordinary, not maximised window (about 1000 px)
-  // therefore gets the popup, and full screen (F11) the list. Nothing is measured in JavaScript,
-  // so a window that is resized or put in full screen always lands on the right one. Written in em
-  // so that a larger browser text size moves the breakpoint as well.
+  // therefore gets the popup. In full screen (F11) the list is shown from 640 px up whatever the
+  // width: on a 1920 px screen with Windows scaling and page zoom the window can be narrower than
+  // 1024 CSS px, and F11 is the moment a visitor expects the whole menu. The CSS does the showing
+  // (layout.css, "Menu"); this only tells it, through a class on <html>, that F11 is on. Written
+  // in em so that a larger browser text size moves the breakpoint as well.
   // ───────────────────────────────────────────────────────────────────────────────────────────
   let isWide = $state(false)
 
   $effect(() => {
     const wide = matchMedia('(min-width: 64em)')
-    const update = () => (isWide = wide.matches)
+    const update = () => {
+      const full = isFullscreen()
+      isWide = wide.matches || (full && innerWidth >= 640)
+      document.documentElement.classList.toggle('fs', full)
+    }
 
     update()
     wide.addEventListener('change', update)
+    addEventListener('resize', update, { passive: true }) // F11 and window resizes both fire it
 
-    return () => wide.removeEventListener('change', update)
+    return () => {
+      wide.removeEventListener('change', update)
+      removeEventListener('resize', update)
+      document.documentElement.classList.remove('fs')
+    }
   })
 
   // A class on <html> instead of a `:has()` selector in the CSS: `html:has(...)` makes the browser
@@ -107,8 +118,8 @@
 <svelte:window onkeydown={onKeydown} />
 
 <nav class="flex flex-auto items-center justify-end" aria-label="Điều hướng chính">
-  <!-- Menu bar (1024 px and wider): a plain list that wraps when it needs the room -->
-  <div data-menu="bar" class="hidden flex-auto items-center justify-end min-[64em]:flex">
+  <!-- Menu bar (1024 px and wider, or full screen): a plain list that wraps when it needs the room -->
+  <div data-menu="bar" class="flex-auto items-center justify-end">
     <ul
       class="m-0 max-w-full flex flex-wrap list-none items-center justify-end gap-x-3 gap-y-1 border border-gray-200 rounded-2xl bg-white px-4 py-2 shadow-md dark:border-gray-800 dark:bg-gray-950"
     >
@@ -118,8 +129,8 @@
     </ul>
   </div>
 
-  <!-- Popup button + full-screen overlay: below 1024 px -->
-  <div data-menu="popup" class="min-[64em]:hidden">{@render popup()}</div>
+  <!-- Popup button + overlay: below 1024 px, except in full screen -->
+  <div data-menu="popup">{@render popup()}</div>
 </nav>
 
 {#snippet popup()}

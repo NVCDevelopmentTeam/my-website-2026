@@ -2,7 +2,7 @@ import { loadMarkdownPage } from '#lib/utils/loadMarkdownPage.js'
 import { error } from '@sveltejs/kit'
 
 /** @type {import('./$types').PageLoad} */
-export async function load({ params, parent, data }) {
+export async function load({ params, parent }) {
   const { allPages } = await parent()
   const pageEntry = allPages?.find((item) => item.slug === params.page)
 
@@ -13,7 +13,7 @@ export async function load({ params, parent, data }) {
   try {
     // Load by filename since the frontmatter `slug` may differ from the file name on disk
     const page = await loadMarkdownPage(pageEntry.filename)
-    return { ...page, metadata: { ...page.metadata, description: data.description } }
+    return { ...page, metadata: { ...page.metadata, description: page.description } }
   } catch (err) {
     console.error(`Failed to load markdown page for slug "${params.page}":`, err)
     error(404, `Page content not found: ${params.page}`)

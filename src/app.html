@@ -20,19 +20,9 @@
          visitor switched it to dark in this browsing session (sessionStorage: it is forgotten when
          the tab is closed). The system setting is deliberately not followed. Same key as
          ThemeSwitcher. -->
-    <!-- Without JavaScript the popup cannot open: show the menu bar instead of its button -->
-    <noscript>
-      <style>
-        [data-menu='bar'] {
-          display: flex !important;
-        }
-        [data-menu='popup'] {
-          display: none !important;
-        }
-      </style>
-    </noscript>
-
     <script>
+      // Without JavaScript the menu stays a plain list; "js" lets the CSS use the popup button
+      document.documentElement.classList.add('js')
       try {
         document.documentElement.classList.toggle(
           'dark',

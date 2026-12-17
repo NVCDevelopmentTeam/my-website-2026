@@ -336,6 +336,56 @@ samp {
   background: rgba(255, 255, 255, 0.06);
 }
 
+/* ── Menu: list or popup button ───────────────────────────── */
+/* Without JavaScript the list is always shown. app.html adds `js` to <html> before the first paint;
+   then the popup button is used below 64em, and the list from 64em up, or in full screen (F11)
+   from 40em up (`fs` is set by Menu.svelte, display-mode where the browser reports it). */
+[data-menu='bar'] {
+  display: flex;
+}
+
+[data-menu='popup'] {
+  display: none;
+}
+
+.js [data-menu='bar'] {
+  display: none;
+}
+
+.js [data-menu='popup'] {
+  display: block;
+}
+
+@media (min-width: 64em) {
+  .js [data-menu='bar'] {
+    display: flex;
+  }
+
+  .js [data-menu='popup'] {
+    display: none;
+  }
+}
+
+@media (min-width: 40em) {
+  .js.fs [data-menu='bar'] {
+    display: flex;
+  }
+
+  .js.fs [data-menu='popup'] {
+    display: none;
+  }
+}
+
+@media (display-mode: fullscreen) and (min-width: 40em) {
+  .js [data-menu='bar'] {
+    display: flex;
+  }
+
+  .js [data-menu='popup'] {
+    display: none;
+  }
+}
+
 /* ── 9. PERFORMANCE UTILITIES ─────────────────────────────── */
 /* content-visibility: the browser skips layout and paint of a section until it is near the viewport.
    `auto` remembers the real height after the first render, so the page never jumps twice. */

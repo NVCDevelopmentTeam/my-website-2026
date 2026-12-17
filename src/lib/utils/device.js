@@ -13,3 +13,17 @@ export function isLightMode() {
     (nav.deviceMemory ?? 8) <= 2
   )
 }
+
+/**
+ * True when the browser is in full screen, including F11 (which is not the Fullscreen API).
+ * `display-mode: fullscreen` covers the browsers that report it; the second test is the usual
+ * fallback: in F11 the window is exactly as large as the screen (both in device-independent units,
+ * so neither page zoom nor Windows display scaling changes the result), whereas a maximised
+ * window is shorter than the screen by the height of the taskbar.
+ */
+export function isFullscreen() {
+  return (
+    matchMedia('(display-mode: fullscreen)').matches ||
+    (outerWidth === screen.width && outerHeight === screen.height)
+  )
+}
