@@ -337,11 +337,24 @@ samp {
 }
 
 /* ── 9. PERFORMANCE UTILITIES ─────────────────────────────── */
-/* content-visibility: use for long below-the-fold sections */
+/* content-visibility: the browser skips layout and paint of a section until it is near the viewport.
+   `auto` remembers the real height after the first render, so the page never jumps twice. */
 .virtual {
   content-visibility: auto;
-  /* contain-intrinsic-block-size replaces contain-intrinsic-size (2024+ spec) */
-  contain-intrinsic-block-size: 200px;
+  contain-intrinsic-block-size: auto 230px; /* footer: 180-290 px */
+}
+
+/* Same for the sidebar, but only where it is stacked below the content (under md, 48em): beside the
+   content it is on screen from the start, and paint containment could clip focus rings there */
+.virtual-sm {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 600px; /* stacked sidebar: 600-660 px */
+}
+
+@media (min-width: 48em) {
+  .virtual-sm {
+    content-visibility: visible;
+  }
 }
 
 .contain {

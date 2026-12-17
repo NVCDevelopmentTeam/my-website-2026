@@ -54,7 +54,7 @@
       <div class="md:col-span-8">
         {@render children?.()}
       </div>
-      <aside class="mt-12 md:col-span-4 md:mt-0">
+      <aside class="virtual-sm mt-12 md:col-span-4 md:mt-0">
         <Sidebar categories={data.allCategories} recentPosts={data.recentPosts} />
       </aside>
     </div>

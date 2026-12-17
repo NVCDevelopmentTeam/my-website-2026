@@ -4,3 +4,13 @@
 /feed.xml /rss.xml 301
 /atom.xml /rss.xml 301
 /sitemap_index.xml /sitemap.xml 301
+
+# Images used to live in the root of static/ as well as in static/img/. static/img/ is the only copy now
+# (the CMS saves there too); these keep old links, shared previews and installed app icons working
+/og-image.jpg /img/og-image.jpg 301
+/logo.svg /img/logo.svg 301
+/favicon.svg /img/favicon.svg 301
+/apple-touch-icon.png /img/apple-touch-icon.png 301
+/pwa-192x192.png /img/pwa-192x192.png 301
+/pwa-512x512.png /img/pwa-512x512.png 301
+/maskable-512x512.png /img/maskable-512x512.png 301
