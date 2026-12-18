@@ -98,6 +98,11 @@ function hydrationLinks({ route, params }, html) {
 
   const { manifest, routes } = data
   const out = { js: new Set(), css: new Set() }
+  const inlinedStyles = new Set(
+    [...html.matchAll(/<link href="[^"]*?([\w.-]+\.css)" rel="stylesheet" disabled/g)].map(
+      (m) => m[1]
+    )
+  )
   const keys = Object.keys(manifest)
 
   // 1. The error pages: the root `+error.svelte` is always node 1, the rest comes from the route
@@ -122,8 +127,12 @@ function hydrationLinks({ route, params }, html) {
   for (const file of out.js) links += `<link rel="modulepreload" href="${base}${file}">`
   // `crossorigin` like the stylesheet links Vite adds itself: without it the browser would not
   // reuse the preloaded file and fetch it a second time
-  for (const css of out.css)
-    links += `<link rel="preload" as="style" crossorigin href="${base}${css}">`
+  // Not for a stylesheet that SvelteKit has already put in the page as <style> (it leaves only a
+  // disabled <link> of it): that one is never used, and the console warns about the unused preload
+  for (const css of out.css) {
+    if (!inlinedStyles.has(css.split('/').pop() ?? css))
+      links += `<link rel="preload" as="style" crossorigin href="${base}${css}">`
+  }
 
   return links
 }

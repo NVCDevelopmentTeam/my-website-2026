@@ -155,7 +155,9 @@ export default defineConfig({
     // SvelteKit emits its own modulepreload tags, so skip Vite's duplicate helper
     modulePreload: false,
     target: ['es2022', 'chrome89', 'safari15', 'firefox89'],
-    chunkSizeWarningLimit: 600
+    // Only the lazy chunks of the CMS (/admin, up to ~1.8 MB) are larger than 600 kB; the biggest file
+    // of a public page is under 100 kB
+    chunkSizeWarningLimit: 2000
   },
 
   // Client bundle only (the server build is just for prerendering). Every chunk is one more request on

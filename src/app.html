@@ -23,6 +23,13 @@
     <script>
       // Without JavaScript the menu stays a plain list; "js" lets the CSS use the popup button
       document.documentElement.classList.add('js')
+      // Full screen (F11) is known before the first paint, so the menu never changes after it
+      // (the same test as isFullscreen() in utils/device.js; Menu.svelte keeps it up to date)
+      if (
+        matchMedia('(display-mode: fullscreen)').matches ||
+        (outerWidth === screen.width && outerHeight === screen.height)
+      )
+        document.documentElement.classList.add('fs')
       try {
         document.documentElement.classList.toggle(
           'dark',

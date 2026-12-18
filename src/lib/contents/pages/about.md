@@ -3,7 +3,7 @@ title: Giới thiệu
 menu: 'nav'
 ---
 
-# Hế lô anh em, lại là mình đây!
+# Hế lô anh em, lại là mình đây! 👋
 
 Rất vui vì anh em đã tò mò (hoặc lỡ tay) nhấn vào cái mục giới thiệu này của mình.
 
@@ -31,6 +31,6 @@ Mình cực kỳ dị ứng nói đạo lý, vì mình tin mỗi người có m�
 
 Cảm ơn anh em đã dành chút thời gian quý báu (đáng lẽ dùng để **fix bug**) để đọc mấy dòng luyên thuyên này. Hy vọng chúng ta sẽ tìm thấy chút gì đó đồng điệu trong những bài viết sắp tới.
 
-**Chúc anh em một ngày làm việc mượt mà, không lỗi, và nhất là đừng có bị dí deadline nhé!** 
+**Chúc anh em một ngày làm việc mượt mà, không lỗi, và nhất là đừng có bị dí deadline nhé!** 🤘
 
 ---
