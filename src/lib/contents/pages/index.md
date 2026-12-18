@@ -3,7 +3,7 @@ title: Trang chủ
 menu: 'nav'
 ---
 
-# Chào anh em, mình là Coding Nguyễn! 👋
+# Chào anh em, mình là Coding Nguyễn! 
 
 Rất vui vì anh em đã vô tình (hoặc hữu ý) ghé chơi cái blog nhỏ này của mình.
 
