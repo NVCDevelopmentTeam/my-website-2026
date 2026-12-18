@@ -407,6 +407,15 @@ samp {
   }
 }
 
+/* The text of a markdown page (home, about, contact, policies): from the fifth block on it is below the
+   first screen, so the browser skips its layout until it scrolls near. This shortens the one long
+   layout before the first paint (on a slow phone, most of the wait for the text). Not used for
+   posts: they are long, and their estimated height would make the scrollbar jump. */
+.virtual-blocks > :nth-child(n + 5) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 160px;
+}
+
 .contain {
   contain: layout paint;
 }
