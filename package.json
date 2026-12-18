@@ -24,7 +24,7 @@
     "@mdsvex/plugin-anchors": "^0.1.1",
     "@mdsvex/plugin-external-links": "^0.1.1",
     "@mdsvex/plugin-toc": "^0.2.0",
-    "@netlify/blobs": "^11.1.13",
+    "@netlify/blobs": "^11.1.14",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -41,9 +41,7 @@
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
     "unocss": "^66.14.0",
-    "vite": "^8.4.4"
-  },
-  "dependencies": {
+    "vite": "^8.4.4",
     "@sveltia/cms": "^5.10.0"
   },
   "imports": {
