@@ -1,9 +1,9 @@
 import { siteConfig } from '#lib/config.js'
-import { slugify } from '#lib/utils/slugify.js'
-import { truncate } from '#lib/utils/truncate.js'
-import { parseList } from '#lib/utils/parseList.js'
-import { toISODate } from '#lib/utils/date.js'
-import { readDocument } from '#lib/utils/document.js'
+import { slugify } from '#lib/utils/text.js'
+import { truncate } from '#lib/utils/text.js'
+import { parseList } from '#lib/utils/text.js'
+import { toISODate } from '#lib/utils/text.js'
+import { readDocument } from '#lib/utils/text.js'
 
 // `?data` bundles only the frontmatter and what is derived from the body, never the rendered post
 const modules = /** @type {Record<string, any>} */ (

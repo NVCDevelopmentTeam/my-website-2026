@@ -3,8 +3,8 @@ import { migrate } from '@mdsvex/migrate'
 import { toc } from '@mdsvex/plugin-toc'
 import { anchors } from '@mdsvex/plugin-anchors'
 import { external_links } from '@mdsvex/plugin-external-links'
-import { slugify } from './src/lib/utils/slugify.js'
-import { truncate } from './src/lib/utils/truncate.js'
+import { slugify } from './src/lib/utils/text.js'
+import { truncate } from './src/lib/utils/text.js'
 
 /* -----------------------------------------------------
    Local plugin "site" (replaces remarkExtractContent, rehypeInsertTocSlot, rehypeLazyLoadImages)

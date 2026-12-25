@@ -438,3 +438,19 @@ samp {
     box-shadow: none !important;
   }
 }
+
+.error-page {
+  display: grid;
+  min-height: 100vh;
+  place-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.error-page h1 {
+  font-size: 2rem;
+  font-weight: 900;
+}
+.error-page a {
+  text-decoration: underline;
+}

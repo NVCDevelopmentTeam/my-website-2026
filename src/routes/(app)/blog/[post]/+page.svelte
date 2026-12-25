@@ -10,7 +10,7 @@
   import RelatedPosts from '#lib/components/RelatedPosts.svelte'
   import SEO from '#lib/components/SEO.svelte'
   import { getSeoConfig } from '#lib/utils/seo.js'
-  import { blogPosting } from '#lib/utils/schema.js'
+  import { blogPosting } from '#lib/utils/seo.js'
   import {
     fetchEngagement,
     hasEngaged,

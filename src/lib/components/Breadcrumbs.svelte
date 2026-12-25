@@ -2,7 +2,7 @@
   import { page } from '$app/state'
   import { siteConfig } from '#lib/config.js'
   import { serializeSchema } from '#lib/utils/seo.js'
-  import { HOME_HREF } from '#lib/utils/url.js'
+  import { HOME_HREF } from '#lib/utils/ui.js'
 
   /** @type {Record<string, string>} Fixed names for the sections of the site */
   const NAMES = {

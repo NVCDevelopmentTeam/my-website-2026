@@ -1,5 +1,5 @@
 <script>
-  import { toDisplayDate } from '#lib/utils/date.js'
+  import { toDisplayDate } from '#lib/utils/text.js'
 
   /** @type {{ post: { metadata: { related?: { slug: string, title: string, date: string }[] } } }} */
   let { post } = $props()

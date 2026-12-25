@@ -1,9 +1,9 @@
 <script>
   import { browser } from '$app/env'
-  import { scrollBehavior } from '#lib/utils/scroll.js'
+  import { scrollBehavior } from '#lib/utils/ui.js'
   import { onMount, tick } from 'svelte'
   import { afterNavigate, goto } from '$app/navigation'
-  import { slugify } from '#lib/utils/slugify.js'
+  import { slugify } from '#lib/utils/text.js'
 
   /**
    * @typedef {object} TocItem

@@ -1,6 +1,6 @@
 <script>
   import NavLink from './NavLink.svelte'
-  import { pageHref } from '#lib/utils/url.js'
+  import { pageHref } from '#lib/utils/ui.js'
 
   /** @type {{ pages?: { slug: string, metadata: { title: string, menu?: string } }[] }} */
   let { pages = [] } = $props()

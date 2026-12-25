@@ -1,3 +1,12 @@
+/** The home page. Every link to it (logo, menu, breadcrumbs, footer) uses this one value. */
+export const HOME_HREF = '/'
+
+/**
+ * Address of a content page from its slug; the home page (slug "index") lives at "/".
+ * @param {string} slug
+ */
+export const pageHref = (slug) => (slug === 'index' || slug === '' ? HOME_HREF : `/${slug}`)
+
 /**
  * True on weak phones (2 GB of memory or less) and on slow or metered connections (Data Saver,
  * 2G): the places that skip what is only nice to have there (page transitions, extra preloading).
@@ -27,3 +36,7 @@ export function isFullscreen() {
     (outerWidth === screen.width && outerHeight === screen.height)
   )
 }
+
+/** Scroll behaviour for scrolling the page from code: smooth, unless reduced motion is requested. */
+export const scrollBehavior = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'

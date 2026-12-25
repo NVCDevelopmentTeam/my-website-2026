@@ -1,5 +1,5 @@
 <script>
-  import { toDisplayDate } from '#lib/utils/date.js'
+  import { toDisplayDate } from '#lib/utils/text.js'
 
   /**
    * RecentPosts — mirrors WordPress Twenty Twenty-Five's block-theme

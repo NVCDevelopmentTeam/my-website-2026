@@ -2,8 +2,8 @@
   import './layout.css'
   import { onMount } from 'svelte'
   import { afterNavigate, goto, preloadData } from '$app/navigation'
-  import { isLightMode } from '#lib/utils/device.js'
-  import { scrollBehavior } from '#lib/utils/scroll.js'
+  import { isLightMode } from '#lib/utils/ui.js'
+  import { scrollBehavior } from '#lib/utils/ui.js'
 
   let { children } = $props()
 

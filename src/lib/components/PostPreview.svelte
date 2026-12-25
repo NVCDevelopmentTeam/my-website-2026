@@ -1,5 +1,5 @@
 <script>
-  import { truncate } from '#lib/utils/truncate.js'
+  import { truncate } from '#lib/utils/text.js'
 
   /**
    * PostPreview - Shows preview excerpt for post listings

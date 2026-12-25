@@ -1,6 +1,6 @@
 <script>
   import { siteConfig } from '#lib/config.js'
-  import { pageGraph } from '#lib/utils/schema.js'
+  import { pageGraph } from '#lib/utils/seo.js'
   import { serializeSchema } from '#lib/utils/seo.js'
 
   let { title, description, canonical, openGraph = {}, twitter = {}, schema = [] } = $props()

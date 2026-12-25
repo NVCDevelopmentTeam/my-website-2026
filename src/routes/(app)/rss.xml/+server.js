@@ -1,7 +1,7 @@
 import { siteConfig as site } from '#lib/config.js'
-import { abs } from '#lib/utils/schema.js'
-import { escapeXml as x } from '#lib/utils/escapeXml.js'
-import { file, newest, posts } from '#lib/utils/content.js'
+import { abs } from '#lib/utils/seo.js'
+import { escapeXml as x } from '#lib/data/feeds.js'
+import { file, newest, posts } from '#lib/data/feeds.js'
 
 export const prerender = true
 export const trailingSlash = 'never'

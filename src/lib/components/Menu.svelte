@@ -2,8 +2,8 @@
   import { page } from '$app/state'
   import { afterNavigate, preloadData } from '$app/navigation'
   import NavLink from './NavLink.svelte'
-  import { isFullscreen, isLightMode } from '#lib/utils/device.js'
-  import { HOME_HREF, pageHref } from '#lib/utils/url.js'
+  import { isFullscreen, isLightMode } from '#lib/utils/ui.js'
+  import { HOME_HREF, pageHref } from '#lib/utils/ui.js'
 
   /** @type {{ navPages?: { slug: string, metadata: { title: string } }[] }} */
   let { navPages = [] } = $props()

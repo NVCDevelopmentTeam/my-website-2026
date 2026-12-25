@@ -1,6 +1,6 @@
 <script>
   import { siteConfig } from '#lib/config.js'
-  import { HOME_HREF } from '#lib/utils/url.js'
+  import { HOME_HREF } from '#lib/utils/ui.js'
   import NavLink from './NavLink.svelte'
 </script>
 

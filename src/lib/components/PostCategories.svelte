@@ -1,5 +1,5 @@
 <script>
-  import { slugify } from '#lib/utils/slugify.js'
+  import { slugify } from '#lib/utils/text.js'
 
   /**
    * @typedef {Object} Props

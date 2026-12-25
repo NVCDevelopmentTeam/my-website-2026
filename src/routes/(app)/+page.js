@@ -1,4 +1,4 @@
-import { loadMarkdownPage } from '#lib/utils/loadMarkdownPage.js'
+import { loadMarkdownPage } from '#lib/data/pages.js'
 import { error } from '@sveltejs/kit'
 
 export async function load({ parent }) {

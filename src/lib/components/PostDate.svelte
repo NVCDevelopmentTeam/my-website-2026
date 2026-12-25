@@ -1,5 +1,5 @@
 <script>
-  import { toLongDisplayDate } from '#lib/utils/date.js'
+  import { toLongDisplayDate } from '#lib/utils/text.js'
 
   const { post } = $props()
   const dateString = $derived(toLongDisplayDate(post.metadata.date))

@@ -1,6 +1,6 @@
-import { abs } from '#lib/utils/schema.js'
-import { escapeXml } from '#lib/utils/escapeXml.js'
-import { categories, file, newest, pages, posts, tags } from '#lib/utils/content.js'
+import { abs } from '#lib/utils/seo.js'
+import { escapeXml } from '#lib/data/feeds.js'
+import { categories, file, newest, pages, posts, tags } from '#lib/data/feeds.js'
 
 export const prerender = true
 export const trailingSlash = 'never'
