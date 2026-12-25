@@ -1,0 +1,6 @@
+# Góc thư giãn
+
+> Blog tiếng Việt chia sẻ về lập trình, khả năng tiếp cận và cuộc sống.
+
+- [Sơ đồ trang](https://codingnguyen.netlify.app/sitemap.xml)
+- [Nguồn cấp RSS](https://codingnguyen.netlify.app/rss.xml)

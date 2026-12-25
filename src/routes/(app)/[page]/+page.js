@@ -1,3 +1,4 @@
+import { getAllPages } from '#lib/data/pages.js'
 import { loadMarkdownPage } from '#lib/utils/loadMarkdownPage.js'
 import { error } from '@sveltejs/kit'
 
@@ -19,3 +20,9 @@ export async function load({ params, parent }) {
     error(404, `Page content not found: ${params.page}`)
   }
 }
+
+// The home page has its own route
+export const entries = () =>
+  getAllPages()
+    .pages.filter((page) => page.slug !== 'index')
+    .map((page) => ({ page: page.slug }))

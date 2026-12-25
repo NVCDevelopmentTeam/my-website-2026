@@ -1,4 +1,5 @@
 ---
+slug: tuong-lai-lap-trinh-2025
 title: TƯƠNG LAI NÀO CHO NGÀNH LẬP TRÌNH 2025?
 date: 2025-03-20
 categories: Công nghệ, Nghề nghiệp

@@ -99,8 +99,7 @@ export default defineConfig({
         pages: 'build',
         assets: 'build',
         precompress: false,
-        strict: true,
-        fallback: '404.html'
+        strict: true
       }),
       inlineStyleThreshold: 30720,
       // Content Security Policy of the public pages (a <meta> tag in each prerendered page, scripts by
@@ -129,16 +128,7 @@ export default defineConfig({
         },
         crawl: true,
         // Not linked from any page, so the crawler would not find them
-        entries: [
-          '*',
-          '/manifest.json',
-          '/robots.txt',
-          '/sitemap.xml',
-          '/rss.xml',
-          '/llms.txt',
-          '/llms-full.txt',
-          '/.well-known/security.txt'
-        ]
+        entries: ['*', '/sitemap.xml', '/rss.xml']
       },
       version: {
         pollInterval: 0

@@ -1,9 +1,12 @@
 import { error } from '@sveltejs/kit'
-import { pageFromUrl } from '#lib/utils/pagination.js'
+import { getCards } from '#lib/data/cards.js'
+import { getAllCategories } from '#lib/data/posts.js'
 
-/** @type {import('./$types').PageLoad} */
-export async function load({ params, url, fetch }) {
-  const response = await fetch(`/lists/category/${params.category}/${pageFromUrl(url)}.json`)
-  if (!response.ok) error(response.status, 'Không tìm thấy danh mục hoặc trang này.')
-  return await response.json()
+export const entries = () => getAllCategories().map((c) => ({ category: c.metadata.slug }))
+
+export function load({ params }) {
+  const found = getAllCategories().find((c) => c.metadata.slug === params.category)
+  if (!found) error(404, 'Không tìm thấy trang này.')
+  const category = found.metadata
+  return { category, posts: getCards({ category: category.title }) }
 }

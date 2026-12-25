@@ -66,8 +66,7 @@
         section: metadata?.categories?.[0],
         tags: metadata?.tags || []
       },
-      schema: [blogPosting(metadata)],
-      markdown: `/blog/${metadata?.slug}.md`
+      schema: [blogPosting(metadata)]
     })
   )
 </script>

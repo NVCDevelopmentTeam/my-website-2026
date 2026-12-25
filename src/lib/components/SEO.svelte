@@ -3,15 +3,7 @@
   import { pageGraph } from '#lib/utils/schema.js'
   import { serializeSchema } from '#lib/utils/seo.js'
 
-  let {
-    title,
-    description,
-    canonical,
-    openGraph = {},
-    twitter = {},
-    schema = [],
-    markdown = ''
-  } = $props()
+  let { title, description, canonical, openGraph = {}, twitter = {}, schema = [] } = $props()
 
   const og = $derived(openGraph)
   const article = $derived(og.article)
@@ -75,7 +67,6 @@
   <link rel="canonical" href={canonical} />
   <link rel="alternate" hreflang={siteConfig.language} href={canonical} />
   <link rel="alternate" hreflang="x-default" href={canonical} />
-  {#if markdown}<link rel="alternate" type="text/markdown" href={markdown} />{/if}
   {#each profiles as url (url)}<link rel="me" href={url} />{/each}
   {#each metas as [attribute, name, value] (name + value)}
     <meta {...{ [attribute]: name }} content={value} />

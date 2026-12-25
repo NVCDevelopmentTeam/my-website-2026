@@ -193,7 +193,7 @@ export async function removeOrphans(store, slugs) {
 }
 
 /**
- * The slugs of the posts that exist, read from the site's own /post-slugs.json (built together
+ * The slugs of the posts that exist, read from the site's own /sitemap.xml (built together
  * with the site) and remembered for ten minutes.
  * @param {string} origin
  */
@@ -202,9 +202,13 @@ export function slugReader(origin) {
   let cached
   return async () => {
     if (!cached || Date.now() - cached.at > 10 * 60 * 1000) {
-      const response = await fetch(new URL('/post-slugs.json', origin))
-      if (!response.ok) throw new Error(`post-slugs.json: ${response.status}`)
-      cached = { slugs: new Set(await response.json()), at: Date.now() }
+      const response = await fetch(new URL('/sitemap.xml', origin))
+      if (!response.ok) throw new Error(`sitemap.xml: ${response.status}`)
+      const found = (await response.text()).matchAll(/\/blog\/(?!category<|tag<)([^/<]+)</g)
+      const slugs = new Set([...found].map((match) => match[1]))
+      // An empty list would make the cleanup delete every like
+      if (!slugs.size) throw new Error('sitemap.xml: no posts')
+      cached = { slugs, at: Date.now() }
     }
     return cached.slugs
   }

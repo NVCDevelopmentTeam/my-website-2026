@@ -1,7 +1,6 @@
 import { getAllPages } from '#lib/data/pages.js'
 import { getFilteredPosts, getAllCategories, getAllTags } from '#lib/data/posts.js'
 import { toCard } from '#lib/data/cards.js'
-import { error } from '@sveltejs/kit'
 
 export const prerender = true
 
@@ -16,24 +15,19 @@ const toNavItem = ({ slug, filename, metadata }) => ({
   metadata: { title: metadata.title, menu: metadata.menu }
 })
 
-/** @type {import('./$types').LayoutServerLoad} */
+/** @type {import('./$types').LayoutLoad} */
 export async function load() {
-  try {
-    var { pages: allPages } = getAllPages()
-    var { pages: navPages } = getAllPages({ menu: 'nav' })
-    var { posts: recentPosts } = getFilteredPosts({ offset: 0, limit: 5 })
-    var allCategories = getAllCategories()
-    var allTags = getAllTags()
+  var { pages: allPages } = getAllPages()
+  var { pages: navPages } = getAllPages({ menu: 'nav' })
+  var { posts: recentPosts } = getFilteredPosts({ offset: 0, limit: 5 })
+  var allCategories = getAllCategories()
+  var allTags = getAllTags()
 
-    return {
-      allPages: allPages.map(toNavItem),
-      navPages: navPages.map(toNavItem),
-      recentPosts: recentPosts.map(toCard),
-      allCategories,
-      allTags
-    }
-  } catch (err) {
-    console.error('Error loading layout data:', err)
-    error(500, 'Internal Server Error')
+  return {
+    allPages: allPages.map(toNavItem),
+    navPages: navPages.map(toNavItem),
+    recentPosts: recentPosts.map(toCard),
+    allCategories,
+    allTags
   }
 }

@@ -1,9 +1,16 @@
 import { error } from '@sveltejs/kit'
-import { pageFromUrl } from '#lib/utils/pagination.js'
+import { getCards } from '#lib/data/cards.js'
+import { getAllTags } from '#lib/data/posts.js'
 
-/** @type {import('./$types').PageLoad} */
-export async function load({ params, url, fetch }) {
-  const response = await fetch(`/lists/tag/${params.tag}/${pageFromUrl(url)}.json`)
-  if (!response.ok) error(response.status, 'Không tìm thấy thẻ hoặc trang này.')
-  return await response.json()
+export const entries = () => getAllTags().map((t) => ({ tag: t.slug }))
+
+export function load({ params }) {
+  const found = getAllTags().find((t) => t.slug === params.tag)
+  if (!found) error(404, 'Không tìm thấy trang này.')
+  const tag = {
+    ...found,
+    title: found.name,
+    description: `Có ${found.count} bài viết với thẻ "${found.name}"`
+  }
+  return { tag, posts: getCards({ tag: tag.title }) }
 }

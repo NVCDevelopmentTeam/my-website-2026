@@ -42,7 +42,6 @@ export const defaultSeoConfig = {
  * @param {string} [params.type] - OpenGraph type: 'website' | 'article'
  * @param {{ publishedTime?: string, modifiedTime?: string, author?: string, section?: string, tags?: string[] } | null} [params.article] - Article metadata
  * @param {object[]} [params.schema] - extra JSON-LD nodes of the page (see schema.js)
- * @param {string} [params.markdown] - URL of the markdown version of the page (llms.txt convention)
  */
 export function getSeoConfig({
   title,
@@ -51,8 +50,7 @@ export function getSeoConfig({
   image,
   type = 'website',
   article = null,
-  schema = [],
-  markdown = ''
+  schema = []
 }) {
   var fullTitle = title + ' — ' + siteConfig.title
   var fullUrl = siteConfig.siteUrl + (url === '/' ? '' : url)
@@ -93,7 +91,6 @@ export function getSeoConfig({
     description: seoDescription,
     canonical: fullUrl,
     schema,
-    markdown,
     openGraph: ogData,
     twitter: {
       ...defaultSeoConfig.twitter,

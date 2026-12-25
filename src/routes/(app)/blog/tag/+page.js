@@ -3,7 +3,7 @@ import { error } from '@sveltejs/kit'
 
 export const prerender = true
 
-/** @type {import('./$types').PageServerLoad} */
+/** @type {import('./$types').PageLoad} */
 export async function load() {
   try {
     const tags = getAllTags()

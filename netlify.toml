@@ -10,15 +10,3 @@
   for = "/_app/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-
-# Prevent aggressive caching for HTML so users always get the latest version after each deploy
-[[headers]]
-  for = "/*.html"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
-
-# Optional: enable only if you use adapter-static in SPA fallback mode (status 200)
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200

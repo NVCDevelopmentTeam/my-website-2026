@@ -351,9 +351,9 @@
         {:else}
           <ul class="m-0 max-h-[70vh] flex flex-col list-none gap-2 overflow-y-auto p-0">
             {#each processedToc as h (h.id)}
-              {@const indent = getIndent(h.level)}
-              {@const isActive = activeHeading?.id === h.id}
-              {@const bulletClass = getBulletClass(h.level)}
+              {const indent = $derived(getIndent(h.level))}
+              {const isActive = $derived(activeHeading?.id === h.id)}
+              {const bulletClass = $derived(getBulletClass(h.level))}
 
               <li style="margin-left: {indent}px;">
                 <a

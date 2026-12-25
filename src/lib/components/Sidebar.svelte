@@ -83,7 +83,7 @@
       </div>
       <ul class="m-0 list-none p-0 space-y-1.5">
         {#each processedCategories as category (category.slug || category.title)}
-          {@const isActive = currentPath.includes(`/blog/category/${category.slug}`)}
+          {const isActive = $derived(currentPath.includes(`/blog/category/${category.slug}`))}
           <li>
             <a
               href="/blog/category/{category.slug}"
