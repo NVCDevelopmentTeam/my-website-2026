@@ -5,321 +5,86 @@ import { parseList } from '#lib/utils/parseList.js'
 import { toISODate } from '#lib/utils/date.js'
 import { readDocument } from '#lib/utils/document.js'
 
-// `?data` parses each document without rendering it: only the frontmatter and the facts found in
-// the body (summary, headings) are bundled, never the compiled posts. Frontmatter is free-form
-// (written by hand / via the CMS), so values are untyped.
+// `?data` bundles only the frontmatter and what is derived from the body, never the rendered post
 const modules = /** @type {Record<string, any>} */ (
-  import.meta.glob('/src/lib/contents/posts/*.md', {
-    query: '?data',
-    eager: true
-  })
+  import.meta.glob('/src/lib/contents/posts/*.md', { query: '?data', eager: true })
 )
 
-/**
- * @typedef {object} PostMetadata
- * @property {string} slug
- * @property {string} title
- * @property {string} author
- * @property {string} date - ISO 8601
- * @property {string} updated - ISO 8601
- * @property {string[]} categories
- * @property {string[]} tags
- * @property {string} description - Meta description (≤160 chars)
- * @property {string} preview - Longer excerpt for listings
- * @property {number} readingTime - Minutes
- * @property {boolean} draft
- * @property {string | null} image
- * @property {any[]} toc
- * @property {number} wordCount
- *
- * @typedef {{ slug: string, rawName: string, timestamp: number, metadata: PostMetadata }} Post
- * @typedef {{ metadata: { title: string, slug: string, description: string, count: number } }} CategoryItem
- * @typedef {{ name: string, slug: string, count: number }} TagItem
- */
+/** Published posts, newest first. Only the title has to be typed: everything else has a default */
+export const posts = Object.entries(modules)
+  .map(([path, mod]) => {
+    const rawName = path.split('/').pop()?.replace('.md', '') ?? ''
+    const meta = readDocument(mod)
+    const slug = slugify(meta.slug) || slugify(rawName)
+    const title = meta.title || rawName
+    const date = toISODate(meta.date)
+    const description = truncate(String(meta.description || title).trim(), 160)
 
-/* Cache layer — modules are eagerly loaded once, no TTL needed for static site */
-/** @type {Post[] | null} */
-var cachedPosts = null
-/** @type {CategoryItem[] | null} */
-var cachedCategories = null
-/** @type {TagItem[] | null} */
-var cachedTags = null
-
-/**
- * Get all posts with metadata
- * @returns {Post[]}
- */
-function getAllPosts() {
-  if (cachedPosts) return cachedPosts
-
-  var posts = Object.entries(modules)
-    .map(function ([path, mod]) {
-      var filename = path.split('/').pop()?.replace('.md', '') || 'untitled'
-      var meta = readDocument(mod)
-
-      // `slug` may be typed by hand in the CMS (spaces, diacritics, upper case) → normalise
-      var slug = slugify(meta.slug) || slugify(filename)
-      var title = meta.title || filename
-      var author = meta.author || siteConfig?.author?.name || 'Anonymous'
-
-      // Validate date
-      var date = toISODate(meta.date)
-
-      // Parse categories and tags from comma-separated strings
-      var categories = parseList(meta.categories, 'chưa phân loại')
-      var tags = parseList(meta.tags, 'chưa phân loại')
-
-      // Meta description - short for SEO (150-160 chars)
-      var hasValidMetaDescription =
-        meta.description &&
-        typeof meta.description === 'string' &&
-        meta.description.trim().length > 0 &&
-        !meta.description.startsWith('title:') &&
-        !meta.description.startsWith('---')
-
-      var metaDescription = hasValidMetaDescription
-        ? truncate(meta.description.trim(), 160)
-        : truncate(title, 60)
-
-      // Preview - longer excerpt for post listings
-      var hasValidPreview =
-        meta.preview && typeof meta.preview === 'string' && meta.preview.trim().length > 0
-
-      var preview = hasValidPreview ? meta.preview.trim() : meta.excerpt || metaDescription
-
-      // Reading time estimate
-      var readingTime =
-        typeof meta.readingTime === 'number' && meta.readingTime > 0 ? meta.readingTime : 5
-
-      return {
-        slug,
-        rawName: filename,
-        timestamp: new Date(date).getTime(),
-        metadata: {
-          slug,
-          title,
-          author,
-          date,
-          updated: meta.updated || date,
-          categories,
-          tags,
-          description: metaDescription,
-          preview,
-          readingTime,
-          draft: meta.draft === true || meta.draft === 'true',
-          image: meta.image || null,
-          toc: meta.toc,
-          wordCount: meta.wordCount
-        }
-      }
-    })
-    .filter(function (post) {
-      // Exclude draft posts in production
-      return !post.metadata.draft
-    })
-
-  // Sort by date descending
-  cachedPosts = posts.sort(function (a, b) {
-    return b.timestamp - a.timestamp
-  })
-
-  return cachedPosts
-}
-
-/* Get filtered posts with pagination */
-export function getFilteredPosts({
-  offset = 0,
-  limit = siteConfig?.pagination?.postsPerPage || 10,
-  category = '',
-  author = '',
-  tag = '',
-  year = null,
-  month = null
-} = {}) {
-  // Normalize limit: -1 or falsy (except 0) means "return all"
-  var effectiveLimit = limit === -1 || limit === Infinity ? Number.MAX_SAFE_INTEGER : limit || 10
-  var posts = getAllPosts()
-
-  // Filter by category
-  if (category && category.trim()) {
-    var catNormalized = slugify(category.trim())
-    posts = posts.filter(function (p) {
-      return p.metadata.categories.some(function (c) {
-        return slugify(c) === catNormalized
-      })
-    })
-  }
-
-  if (author && author.trim()) {
-    var authorLower = author.trim().toLowerCase()
-    posts = posts.filter(function (p) {
-      return p.metadata.author.toLowerCase() === authorLower
-    })
-  }
-
-  if (tag && tag.trim()) {
-    var tagNormalized = slugify(tag.trim())
-    posts = posts.filter(function (p) {
-      return p.metadata.tags.some(function (t) {
-        return slugify(t) === tagNormalized
-      })
-    })
-  }
-
-  if (year) {
-    var targetYear = parseInt(year)
-    if (!isNaN(targetYear)) {
-      posts = posts.filter(function (p) {
-        return new Date(p.metadata.date).getFullYear() === targetYear
-      })
-    }
-  }
-
-  if (month && year) {
-    var targetMonth = parseInt(month)
-    var targetYearForMonth = parseInt(year)
-    if (!isNaN(targetMonth) && !isNaN(targetYearForMonth)) {
-      posts = posts.filter(function (p) {
-        var postDate = new Date(p.metadata.date)
-        return (
-          postDate.getFullYear() === targetYearForMonth && postDate.getMonth() + 1 === targetMonth
-        )
-      })
-    }
-  }
-
-  var total = posts.length
-  var totalPages = Math.ceil(total / effectiveLimit)
-  var currentPage = Math.floor(offset / effectiveLimit) + 1
-  var paginated =
-    effectiveLimit >= Number.MAX_SAFE_INTEGER
-      ? posts.slice(offset)
-      : posts.slice(offset, offset + effectiveLimit)
-
-  return {
-    posts: paginated,
-    total,
-    totalPages,
-    currentPage,
-    limit: effectiveLimit,
-    offset,
-    hasNext: effectiveLimit < Number.MAX_SAFE_INTEGER && offset + effectiveLimit < total,
-    hasPrev: offset > 0,
-    pages: Array.from({ length: totalPages }, function (_, i) {
-      return {
-        number: i + 1,
-        offset: i * effectiveLimit,
-        isActive: i + 1 === currentPage
-      }
-    }),
-    filters: { category, author, tag, year, month }
-  }
-}
-
-/**
- * Get single post by slug
- * @param {string} slug
- * @returns {Post}
- */
-export function getPostBySlug(slug) {
-  if (!slug) {
-    throw new Error('Slug is required')
-  }
-
-  // Ignore static asset paths
-  var ignoredExtensions = ['.json', '.xml', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.txt']
-  if (
-    ignoredExtensions.some(function (ext) {
-      return slug.toLowerCase().endsWith(ext)
-    })
-  ) {
-    throw new Error('Invalid slug (static file): ' + slug)
-  }
-
-  var posts = getAllPosts()
-  var normalizedSlug = slugify(slug)
-  var post = posts.find(function (p) {
-    return p.slug === normalizedSlug || slugify(p.rawName) === normalizedSlug
-  })
-
-  if (!post) {
-    throw new Error('Post not found: ' + slug)
-  }
-
-  return post
-}
-
-/* Shared aggregation helper */
-
-/**
- * Aggregate a metadata array field across all posts into a
- * deduplicated, counted list sorted by count descending.
- *
- * @param {string} field      - Metadata array key (e.g. 'categories', 'tags').
- * @param {(title: string, slug: string, count: number) => any} mapEntry - formatter.
- * @returns {any[]}
- */
-function collectByField(field, mapEntry) {
-  var posts = getAllPosts()
-  /** @type {Map<string, { title: string, slug: string, count: number }>} */
-  var map = new Map()
-
-  posts.forEach(function (post) {
-    /** @type {any[]} */
-    var items = /** @type {Record<string, any>} */ (post.metadata)[field] || []
-    items.forEach(function (item) {
-      var title = typeof item === 'string' ? item.trim() : ''
-      if (!title) return
-      var slug = slugify(title)
-      var existing = map.get(slug)
-      if (existing) {
-        existing.count++
-      } else {
-        map.set(slug, { title, slug, count: 1 })
-      }
-    })
-  })
-
-  return Array.from(map.values())
-    .map(function ({ title, slug, count }) {
-      return mapEntry(title, slug, count)
-    })
-    .sort(function (a, b) {
-      return (b.metadata?.count ?? b.count) - (a.metadata?.count ?? a.count)
-    })
-}
-
-/**
- * Get all categories
- * @returns {CategoryItem[]}
- */
-export function getAllCategories() {
-  if (cachedCategories) return cachedCategories
-
-  cachedCategories = collectByField('categories', function (title, slug, count) {
     return {
+      slug,
+      rawName,
       metadata: {
-        title,
         slug,
-        description: 'Category ' + title + ' has ' + count + ' posts',
-        count
+        title,
+        date,
+        description,
+        author: meta.author || siteConfig.author.name,
+        updated: meta.updated || date,
+        categories: parseList(meta.categories, 'chưa phân loại'),
+        tags: parseList(meta.tags, 'chưa phân loại'),
+        preview: String(meta.preview || description).trim(),
+        readingTime: Number(meta.readingTime) || 5,
+        draft: String(meta.draft) === 'true',
+        image: meta.image || null,
+        toc: meta.toc,
+        wordCount: meta.wordCount
       }
     }
   })
+  .filter((post) => !post.metadata.draft)
+  .sort((a, b) => Date.parse(b.metadata.date) - Date.parse(a.metadata.date))
 
-  return cachedCategories
+/** How many posts use each value of a list field, most used first */
+function count(/** @type {'categories' | 'tags'} */ field) {
+  /** @type {Map<string, { title: string, slug: string, count: number }>} */
+  const found = new Map()
+  for (const title of posts.flatMap((post) => post.metadata[field])) {
+    const slug = slugify(title)
+    const item = found.get(slug) ?? { title, slug, count: 0 }
+    found.set(slug, { ...item, count: item.count + 1 })
+  }
+  return [...found.values()].sort((a, b) => b.count - a.count)
 }
 
-/**
- * Get all tags
- * @returns {TagItem[]}
- */
-export function getAllTags() {
-  if (cachedTags) return cachedTags
+export const categories = count('categories').map((item) => ({
+  metadata: { ...item, description: `Category ${item.title} has ${item.count} posts` }
+}))
+export const tags = count('tags').map(({ title, slug, count }) => ({ name: title, slug, count }))
 
-  cachedTags = collectByField('tags', function (name, slug, count) {
-    return { name, slug, count }
-  })
+const CARD = [
+  'slug',
+  'title',
+  'author',
+  'date',
+  'categories',
+  'tags',
+  'description',
+  'preview',
+  'readingTime',
+  'image'
+]
 
-  return cachedTags
-}
+/** What a post card shows: the table of contents and the like stay out of list pages */
+export const toCard = (/** @type {(typeof posts)[number]} */ { slug, metadata }) => ({
+  slug,
+  metadata: Object.fromEntries(Object.entries(metadata).filter(([key]) => CARD.includes(key)))
+})
+
+/** Cards of the posts that have this value in this field */
+export const getCards = (
+  /** @type {'categories' | 'tags' | undefined} */ field = undefined,
+  value = ''
+) =>
+  posts
+    .filter((p) => !field || p.metadata[field].some((v) => slugify(v) === slugify(value)))
+    .map(toCard)

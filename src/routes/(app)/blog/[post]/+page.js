@@ -1,17 +1,15 @@
 import { error } from '@sveltejs/kit'
-import { getFilteredPosts } from '#lib/data/posts.js'
+import { posts } from '#lib/data/posts.js'
 
-const all = () => getFilteredPosts({ limit: -1 }).posts
-const link = (/** @type {ReturnType<typeof all>[number] | undefined} */ p) =>
+const link = (/** @type {(typeof posts)[number] | undefined} */ p) =>
   p ? { slug: p.slug, title: p.metadata.title, date: p.metadata.date } : null
 const shared = (/** @type {string[]} */ a, /** @type {string[]} */ b) =>
   a.filter((item) => b.includes(item)).length
 
-export const entries = () => all().map((post) => ({ post: post.slug }))
+export const entries = () => posts.map((post) => ({ post: post.slug }))
 
 /** @type {import('./$types').PageLoad} */
 export async function load({ params }) {
-  const posts = all()
   const index = posts.findIndex((p) => p.slug === params.post)
   if (index < 0) error(404, 'Không tìm thấy bài viết.')
 

@@ -40,7 +40,13 @@ export const load = async () => {
         fields: [
           { label: 'Title', name: 'title', widget: 'string' },
           { label: 'Slug', name: 'slug', widget: 'string', required: false },
-          { label: 'Description', name: 'description', widget: 'text', required: false },
+          {
+            label: 'Description',
+            name: 'description',
+            widget: 'text',
+            required: false,
+            hint: 'Để trống: tự tạo từ nội dung'
+          },
           {
             label: 'Menu',
             name: 'menu',
@@ -83,7 +89,13 @@ export const load = async () => {
           },
           { label: 'Categories', name: 'categories', widget: 'string', required: false },
           { label: 'Tags', name: 'tags', widget: 'string', required: false },
-          { label: 'Description', name: 'description', widget: 'text', required: false },
+          {
+            label: 'Description',
+            name: 'description',
+            widget: 'text',
+            required: false,
+            hint: 'Để trống: tự tạo từ nội dung'
+          },
           { label: 'Draft', name: 'draft', widget: 'boolean', required: false, default: false },
           { label: 'Content', name: 'body', widget: 'markdown' }
         ]

@@ -1,3 +1,3 @@
-import { getCards } from '#lib/data/cards.js'
+import { getCards } from '#lib/data/posts.js'
 
 export const load = () => ({ posts: getCards() })

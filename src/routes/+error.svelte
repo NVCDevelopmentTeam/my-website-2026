@@ -1,18 +1,21 @@
 <script>
-  // On static hosting an unknown URL is answered with 404.html, so the app boots in the
-  // browser and fails while loading the root layout's data (its __data.json does not
-  // exist). Errors at that level are rendered by this root error page, outside every
-  // layout — without it SvelteKit falls back to a bare "404 Not Found".
-  //
-  // The designed error page is imported on demand: SvelteKit downloads this root error
-  // node on EVERY page view, so statically importing the page (and its stylesheet) here
-  // added three requests to every visit just to be ready for an error that rarely happens.
-  const errorPage = import('./(app)/+error.svelte')
+  import { page } from '$app/state'
 </script>
 
-<!-- Rendered outside every layout, so it supplies the page's only <main> landmark. -->
-<main id="main-content" tabindex="-1" class="focus:outline-none">
-  {#await errorPage then { default: ErrorPage }}
-    <ErrorPage />
-  {/await}
+<svelte:head>
+  <title>Trang không tồn tại</title>
+  <meta name="robots" content="noindex" />
+</svelte:head>
+
+<main
+  id="main-content"
+  tabindex="-1"
+  class="grid min-h-screen place-content-center gap-4 p-6 text-center"
+>
+  <!-- page.error is empty when this file is prerendered as 404.html -->
+  <h1 class="text-4xl font-black">{page.error ? page.status : 404}: Không tìm thấy trang</h1>
+  <p>
+    <a href="/" class="underline">Về trang chủ</a> hoặc
+    <a href="/blog" class="underline">xem blog</a>
+  </p>
 </main>

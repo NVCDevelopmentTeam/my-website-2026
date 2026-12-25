@@ -1,17 +1,13 @@
 // What the machine-readable files (sitemap and RSS) are made of.
 // Server side only: it runs while the site is built and nothing here reaches the browser.
-import { getFilteredPosts, getAllCategories, getAllTags } from '#lib/data/posts.js'
-import { getAllPages } from '#lib/data/pages.js'
+import { posts } from '#lib/data/posts.js'
+import { pages as all } from '#lib/data/pages.js'
 
-export const posts = getFilteredPosts({ limit: -1 }).posts
-// Home first, the others by title
-export const pages = getAllPages({ limit: -1 }).pages.sort(
-  (a, b) =>
-    Number(b.slug === 'index') - Number(a.slug === 'index') ||
-    a.metadata.title.localeCompare(b.metadata.title, 'vi')
+export { posts, categories, tags } from '#lib/data/posts.js'
+// Home first, the others stay sorted by title
+export const pages = [...all].sort(
+  (a, b) => Number(b.slug === 'index') - Number(a.slug === 'index')
 )
-export const categories = getAllCategories()
-export const tags = getAllTags()
 
 /** Date of the newest post: the "last modified" of every list of posts */
 export const newest = (list = posts) =>

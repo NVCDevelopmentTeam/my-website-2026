@@ -1,33 +1,17 @@
-import { getAllPages } from '#lib/data/pages.js'
-import { getFilteredPosts, getAllCategories, getAllTags } from '#lib/data/posts.js'
-import { toCard } from '#lib/data/cards.js'
+import { pages } from '#lib/data/pages.js'
+import { posts, categories, tags, toCard } from '#lib/data/posts.js'
 
-export const prerender = true
-
-// This data is sent to the browser with every page, so it carries only what the menus, the footer,
-// the breadcrumbs, the sidebar and the home page cards show: not the table of contents, the word
-// count or the long descriptions of every post and page.
-
-/** @param {any} page */
-const toNavItem = ({ slug, filename, metadata }) => ({
+// Sent to the browser with every page: only what menus, footer, sidebar and home cards show
+const allPages = pages.map(({ slug, filename, metadata: { title, menu } }) => ({
   slug,
   filename,
-  metadata: { title: metadata.title, menu: metadata.menu }
+  metadata: { title, menu }
+}))
+
+export const load = () => ({
+  allPages,
+  navPages: allPages.filter((page) => page.metadata.menu === 'nav'),
+  recentPosts: posts.slice(0, 5).map(toCard),
+  allCategories: categories,
+  allTags: tags
 })
-
-/** @type {import('./$types').LayoutLoad} */
-export async function load() {
-  var { pages: allPages } = getAllPages()
-  var { pages: navPages } = getAllPages({ menu: 'nav' })
-  var { posts: recentPosts } = getFilteredPosts({ offset: 0, limit: 5 })
-  var allCategories = getAllCategories()
-  var allTags = getAllTags()
-
-  return {
-    allPages: allPages.map(toNavItem),
-    navPages: navPages.map(toNavItem),
-    recentPosts: recentPosts.map(toCard),
-    allCategories,
-    allTags
-  }
-}

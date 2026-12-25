@@ -1,19 +1,3 @@
-import { getAllTags } from '#lib/data/posts.js'
-import { error } from '@sveltejs/kit'
+import { tags } from '#lib/data/posts.js'
 
-export const prerender = true
-
-/** @type {import('./$types').PageLoad} */
-export async function load() {
-  try {
-    const tags = getAllTags()
-
-    return {
-      tags,
-      totalTags: tags.length
-    }
-  } catch (err) {
-    console.error('Error loading tags:', err)
-    error(500, 'Không thể tải danh sách thẻ.')
-  }
-}
+export const load = () => ({ tags, totalTags: tags.length })
