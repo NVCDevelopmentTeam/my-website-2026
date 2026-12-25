@@ -73,56 +73,6 @@ html.menu-open {
   color-scheme: dark;
 }
 
-/* Windows High Contrast / forced colours: the system palette replaces decoration, and paper needs
-   no background either */
-@media (forced-colors: active), print {
-  body::before {
-    display: none;
-  }
-}
-
-/* Windows High Contrast / forced colours: background colours are replaced by the system palette,
-   so the current page in the menu needs a cue that is not a background. */
-@media (forced-colors: active) {
-  nav a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 4px;
-  }
-}
-
-/* Line breaking, tuned for Vietnamese (words are separated by spaces, no hyphenation):
-   - headings are balanced, so a title never ends with a lone short word on its last line;
-   - paragraphs avoid a single short word on the last line;
-   - a very long word (an e-mail address, a URL) wraps instead of pushing the page wider than the
-     screen; ordinary text is not affected. */
-main :where(h1, h2, h3, h4) {
-  text-wrap: balance;
-}
-main :where(p, li, td, th) {
-  text-wrap: pretty;
-  overflow-wrap: break-word;
-}
-/* Code blocks wrap instead of scrolling sideways: no scrolling area to reach with the keyboard
-   (it would need a tab stop) and nothing is cut off at 400% zoom (WCAG 1.4.10 Reflow). */
-main pre,
-main .prose pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  overflow-x: visible;
-}
-
-main :where(a, h1, h2, h3, h4),
-nav[aria-label='Đường dẫn trang'] :where(a, li, span) {
-  overflow-wrap: anywhere;
-}
-
-/* SvelteKit's built-in route announcer is replaced by the one in the app layout (one announcement
-   in every window mode instead of two in some of them). */
-#svelte-announcer {
-  display: none;
-}
-
 /* Theme toggle: change all colours in one frame, no transitions or animations. */
 .theme-switching,
 .theme-switching *,
@@ -143,40 +93,14 @@ body {
   overflow-y: scroll; /* prevent CLS from scrollbar appearing */
 }
 
-/* ── 4b. SITE BACKGROUND ──
-   A static photo (static/img/background.avif, 5 kB, served by Netlify's CDN like any file of
-   /img) under a quiet two-glow gradient (the blue of the links, the orange of the logo). The
-   gradient is see-through, so it tints and softens the photo, and it is the whole background
-   where AVIF is not supported. One fixed layer behind the page; it only shows in the gutters
-   around the boxed page on desktop, content always stays on a solid surface (no contrast issue).
-   The dark theme only swaps the colour variables below. */
-:root {
-  --bg-wash-top: rgb(238 243 248 / 0.86);
-  --bg-wash-bottom: rgb(248 245 239 / 0.86);
-  --bg-glow-blue: rgb(7 89 133 / 0.18);
-  --bg-glow-orange: rgb(251 146 60 / 0.2);
-}
-
-.dark {
-  --bg-wash-top: rgb(11 19 34 / 0.9);
-  --bg-wash-bottom: rgb(9 14 25 / 0.93);
-  --bg-glow-blue: rgb(56 189 248 / 0.12);
-  --bg-glow-orange: rgb(251 146 60 / 0.07);
-}
-
+/* Desktop: a flat colour around the boxed page */
 @media (min-width: 64em) {
-  /* A fixed layer of its own (not `background-attachment: fixed`, which repaints on every scroll) */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(54rem 36rem at 6% -10%, var(--bg-glow-blue), transparent 64%),
-      radial-gradient(48rem 34rem at 106% 2%, var(--bg-glow-orange), transparent 60%),
-      linear-gradient(180deg, var(--bg-wash-top), var(--bg-wash-bottom)),
-      url('/img/background.avif') center / cover;
+  body {
+    background: #eef3f8;
+  }
+
+  .dark body {
+    background: #0b1322;
   }
 }
 
@@ -192,14 +116,12 @@ body {
 
 /* Line breaking, tuned for Vietnamese (words are separated by spaces, no hyphenation):
    - headings are balanced, so a title never ends with a lone short word on its last line;
-   - paragraphs avoid a single short word on the last line;
    - a very long word (an e-mail address, a URL) wraps instead of pushing the page wider than the
      screen; ordinary text is not affected. */
 main :where(h1, h2, h3, h4) {
   text-wrap: balance;
 }
 main :where(p, li, td, th) {
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 /* Code blocks wrap instead of scrolling sideways: there is no scrolling area to reach with the
@@ -250,15 +172,6 @@ textarea {
 /* Hide the outline only for mouse users, keep it for keyboard users */
 :focus:not(:focus-visible) {
   outline: none;
-}
-
-/* Route announcements are made by the live regions in routes/+layout.svelte, which clear
-   themselves. SvelteKit's own #svelte-announcer announces the very same title a second time
-   (assertive) and — unlike ours — never clears it, so a screen reader finds the page title
-   again at the very end of the page (End key). display:none removes it from the
-   accessibility tree, so the title is announced once. */
-#svelte-announcer {
-  display: none !important;
 }
 
 :focus-visible {
@@ -418,16 +331,6 @@ samp {
 
 .contain {
   contain: layout paint;
-}
-
-/* ── 10. SCROLLBAR (lightweight) ──────────────────────────── */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-}
-
-.dark * {
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }
 
 /* ── 11. PRINT RESET ──────────────────────────────────────── */

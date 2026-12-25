@@ -16,35 +16,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-    <!-- Theme: runs before the first paint so the page never flashes. The site is light unless the
-         visitor switched it to dark in this browsing session (sessionStorage: it is forgotten when
-         the tab is closed). The system setting is deliberately not followed. Same key as
-         ThemeSwitcher. -->
+    <!-- Before the first paint: `js` enables the popup menu, `fs` is full screen (as isFullscreen()
+         in utils/ui.js), `dark` is the choice made with ThemeSwitcher in this browsing session -->
     <script>
-      // Without JavaScript the menu stays a plain list; "js" lets the CSS use the popup button
-      document.documentElement.classList.add('js')
-      // Full screen (F11) is known before the first paint, so the menu never changes after it
-      // (the same test as isFullscreen() in utils/device.js; Menu.svelte keeps it up to date)
+      const root = document.documentElement
+      root.classList.add('js')
       if (
         matchMedia('(display-mode: fullscreen)').matches ||
         (outerWidth === screen.width && outerHeight === screen.height)
       )
-        document.documentElement.classList.add('fs')
+        root.classList.add('fs')
       try {
-        document.documentElement.classList.toggle(
-          'dark',
-          sessionStorage.getItem('theme-preference') === 'dark'
-        )
+        if (sessionStorage.getItem('theme-preference') === 'dark') root.classList.add('dark')
       } catch {}
     </script>
     %unocss-svelte-scoped.global% %sveltekit.head%
   </head>
 
-  <body
-    data-sveltekit-preload-data="hover"
-    data-sveltekit-preload-code="hover"
-    class="bg-white dark:bg-gray-950"
-  >
+  <body data-sveltekit-preload-data="hover" data-sveltekit-preload-code="hover">
     <div style="display: contents">%sveltekit.body%</div>
   </body>
 </html>
